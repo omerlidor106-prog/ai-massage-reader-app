@@ -1,0 +1,11 @@
+{
+  "name": "ai-message-reader-app",
+  "private": true,
+  "type": "module",
+  "description": "Reads chatbot messages aloud in Hebrew and English, including formulas.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.cjs",
+    "serve": "python3 -m http.server 8765"
+  }
+}

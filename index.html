@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קורא הודעות</title>
+<meta name="description" content="מקריא הודעות מצ'אטבוטים בעברית ובאנגלית, כולל משוואות, עם שליטה מלאה במהירות ובמיקום.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/katex/katex.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top" id="top">
+  <button class="brand" id="brand" title="מסך הפתיחה">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="4"/><path d="M8 21v5l5-5"/><path class="wave" d="M25 9c2 2 2 6 0 8M28 6c3.6 3.6 3.6 10.4 0 14"/></svg>
+    <span>קורא הודעות</span>
+  </button>
+  <div class="top-actions">
+    <button class="btn primary" id="btnPaste">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1Zm1 2v2h4V4h-4Z"/></svg>
+      <span>הדבק</span>
+    </button>
+    <button class="icon-btn" id="btnHistory" aria-label="היסטוריה" title="היסטוריה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 1 1-8.95 10h2.02A7 7 0 1 0 7.1 7.1L9 9H3V3l2.68 2.68A8.97 8.97 0 0 1 13 3Zm-1 4h2v5.6l3.7 2.2-1 1.7L12 13.7V7Z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" aria-label="הגדרות" title="הגדרות">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2h2.8l.5 2.6a7.9 7.9 0 0 1 1.9 1.1l2.5-.9 1.4 2.4-2 1.7a8 8 0 0 1 0 2.2l2 1.7-1.4 2.4-2.5-.9a7.9 7.9 0 0 1-1.9 1.1l-.5 2.6h-2.8l-.5-2.6a7.9 7.9 0 0 1-1.9-1.1l-2.5.9-1.4-2.4 2-1.7a8 8 0 0 1 0-2.2l-2-1.7 1.4-2.4 2.5.9a7.9 7.9 0 0 1 1.9-1.1l.5-2.6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <section class="empty" id="empty">
+    <h1>הדבק הודעה, ואני אקריא אותה</h1>
+    <p class="lead">עברית, אנגלית ומשוואות. אפשר לשנות מהירות תוך כדי הקראה, ולגעת בכל מילה כדי להתחיל ממנה.</p>
+    <div class="paste-zone big" id="pasteZone" contenteditable="true" role="textbox" aria-label="אזור הדבקה" data-ph="לחיצה ארוכה כאן ← הדבק"></div>
+    <ol class="steps">
+      <li>בצ'אט, לחץ על <b>כפתור ההעתקה</b> שמתחת לתשובה.</li>
+      <li>כאן, לחץ על <b>הדבק</b> למעלה, או לחיצה ארוכה במסגרת ואז <b>"הדבק"</b>.</li>
+    </ol>
+    <p class="warn" id="noSpeech" hidden>הדפדפן הזה לא תומך בהקראה. נסה לפתוח את האפליקציה ב־Chrome או ב־Edge.</p>
+    <div class="recent" id="recent"></div>
+  </section>
+  <article class="doc" id="doc" hidden></article>
+</main>
+
+<footer class="controls" id="controls" hidden>
+  <div class="bar" dir="ltr">
+    <button class="ctl" id="btnPrev" aria-label="המשפט הקודם" title="המשפט הקודם">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6V5Zm3.5 7L19 5v14l-9.5-7Z"/></svg>
+    </button>
+    <button class="ctl play" id="btnPlay" aria-label="הקרא" title="הקרא">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z"/></svg>
+    </button>
+    <button class="ctl" id="btnNext" aria-label="המשפט הבא" title="המשפט הבא">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2V5ZM5 5l9.5 7L5 19V5Z"/></svg>
+    </button>
+    <div class="speed" role="group" aria-label="מהירות">
+      <button class="ctl small" id="slower" aria-label="לאט יותר" title="לאט יותר">−</button>
+      <output id="rateOut" aria-live="polite">1.0×</output>
+      <button class="ctl small" id="faster" aria-label="מהר יותר" title="מהר יותר">+</button>
+    </div>
+  </div>
+  <input type="range" id="rate" min="0.5" max="3" step="0.05" value="1" aria-label="מהירות הקראה" dir="ltr">
+</footer>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="shade" id="sheetShade"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="panel-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="icon-btn" id="sheetClose" aria-label="סגור" title="סגור">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg>
+      </button>
+    </div>
+    <div class="panel-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle"></h2>
+  <p id="dlgBody"></p>
+  <div class="dlg-actions">
+    <button class="btn" id="dlgCancel">ביטול</button>
+    <button class="btn primary" id="dlgOk">אישור</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
