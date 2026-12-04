@@ -10,6 +10,8 @@ export const DEFAULTS = {
   fontSize: 19,
   autoScroll: true,
   autoPlay: true,
+  theme: 'auto', // 'auto' | 'light' | 'dark'
+  uiLang: 'he', // 'he' | 'en'
 };
 
 let state = { ...DEFAULTS };

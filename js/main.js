@@ -1,5 +1,6 @@
-// Wires the app together: getting a message in, showing it, reading it aloud,
-// and the history and settings panels. Each part lives in its own module.
+// Wires the app together: getting a message in, showing it, reading it aloud (also in
+// the background, with the device's media controls), and the panels. Each part lives
+// in its own module.
 
 import { importContent, isOnlyLink } from './import/import.js';
 import { readClipboard, attachPasteZone, attachGlobalPaste, takeSharedText } from './import/sources.js';
@@ -8,6 +9,7 @@ import { buildSentences } from './reader/sentences.js';
 import { Follower } from './reader/follow.js';
 import { buildParts } from './speech/utterances.js';
 import { Player } from './speech/player.js';
+import { initMediaControls } from './speech/background.js';
 import { loadVoices, onVoicesChanged, pickVoice, speechSupported } from './speech/voices.js';
 import { settings } from './store/settings.js';
 import { history } from './store/history.js';
@@ -17,6 +19,9 @@ import { initSheet, openSheet, closeSheet, el } from './ui/sheet.js';
 import { openHistory } from './ui/history-panel.js';
 import { openSettings } from './ui/settings-panel.js';
 import { toast } from './ui/dialog.js';
+import { initDock } from './ui/dock.js';
+import { applyTheme } from './ui/theme.js';
+import { t, applyLanguage } from './i18n/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { voices: [], tokens: [], sentences: [], blockLangs: [], docId: null, warnedNoHebrew: false };
@@ -26,24 +31,26 @@ const state = { voices: [], tokens: [], sentences: [], blockLangs: [], docId: nu
 const follower = new Follower({
   getAutoScroll: () => settings.get('autoScroll'),
   topOffset: () => $('top').getBoundingClientRect().bottom,
-  bottomOffset: () => ($('controls').hidden ? 0 : $('controls').getBoundingClientRect().height),
+  bottomOffset: () => (dock ? dock.height() : 0),
 });
 
 let controls = null;
 let progress = null;
+let dock = null;
+let media = null;
 const player = new Player({
   voiceFor(lang) {
     const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
     if (!v && lang === 'he' && state.voices.length && !state.warnedNoHebrew) {
       state.warnedNoHebrew = true;
-      toast('לא נמצא קול עברי במכשיר. הסבר איך להתקין אחד נמצא בהגדרות.', 7000);
+      toast(t('toastNoHebrew'), 7000);
     }
     return v;
   },
   partsFor: (sent, fromTi) => buildParts(state.tokens, sent, fromTi, { mathLang: settings.get('mathLang'), blockLangs: state.blockLangs }),
   on: {
-    state(on) { controls.setPlaying(on); wakeLock(on); if (!on) savePos(true); },
-    sentence(si) { follower.sentence(si); },
+    state(on) { controls.setPlaying(on); media.setPlaying(on); syncMedia(); wakeLock(on); if (!on) savePos(true); },
+    sentence(si) { follower.sentence(si); syncMedia(); },
     word(ti) { follower.word(ti); progress.update(ti); savePos(false); },
     end() { savePos(true, 0); progress.done(); },
   },
@@ -56,6 +63,13 @@ function savePos(force, pos = player.pos) {
   if (!force && now - lastSave < 3000) return;
   lastSave = now;
   history.update(state.docId, { pos, updatedAt: now });
+}
+
+/** Tell the device's media controls where the reading is (for their progress bar). */
+function syncMedia() {
+  if (!state.tokens.length) return;
+  const { duration, position } = progress.timing(player.pos);
+  media.setPosition(duration, position, player.rate);
 }
 
 let lock = null;
@@ -84,11 +98,14 @@ function showDoc(result, rec) {
   $('doc').hidden = false;
   $('controls').hidden = false;
   document.body.classList.add('has-doc');
-  if (!tokens.length) { toast('לא נמצא טקסט להקראה בהודעה הזו'); return; }
+  media.setTitle((rec && rec.title) || result.title, t('appName'));
+  if (!tokens.length) { toast(t('toastNoText')); return; }
   if (pos > 0) {
     follower.word(pos);
+    follower.pick(pos);
+    dock.open();
     requestAnimationFrame(() => follower.reveal(tokens[pos].el, true));
-    toast('ממשיך מהמקום שבו עצרת. לחץ על ▶ להמשך.');
+    toast(t('toastResume'));
   } else {
     scrollTo({ top: 0 });
   }
@@ -96,22 +113,23 @@ function showDoc(result, rec) {
 
 async function handleContent(c) {
   if (!c.html && isOnlyLink(c.text)) {
-    toast('התקבל קישור ולא הטקסט עצמו. העתק את ההודעה עם כפתור ההעתקה, ואז לחץ כאן על "הדבק".', 7000);
+    toast(t('toastLinkOnly'), 7000);
     return;
   }
   const result = importContent(c);
-  if (!result) { toast('לא נמצא טקסט בהדבקה'); return; }
+  if (!result) { toast(t('toastPasteEmpty')); return; }
   closeSheet();
   let rec = null;
   try { rec = await history.add({ title: result.title, html: c.html, raw: c.text, text: result.text }); } catch (e) { /* history unavailable */ }
   if (rec) { rec.pos = 0; history.update(rec.id, { pos: 0 }); }
   showDoc(result, rec);
   if (settings.get('autoPlay') && speechSupported() && state.tokens.length) player.play(0);
+  else if (state.tokens.length) dock.open();
 }
 
 function openRecord(rec) {
   const result = importContent({ html: rec.html || '', text: rec.raw || rec.text || '' });
-  if (!result) { toast('לא הצלחתי לפתוח את ההודעה'); return; }
+  if (!result) { toast(t('toastOpenFail')); return; }
   showDoc(result, rec);
 }
 
@@ -121,6 +139,7 @@ function goHome() {
   state.docId = null;
   $('doc').hidden = true;
   $('doc').textContent = '';
+  dock.close();
   $('controls').hidden = true;
   $('empty').hidden = false;
   document.body.classList.remove('has-doc');
@@ -133,11 +152,11 @@ async function drawRecent() {
   const items = (await history.list()).slice(0, 4);
   box.textContent = '';
   if (!items.length) return;
-  box.append(el('h3', { text: 'הודעות אחרונות' }));
+  box.append(el('h3', { text: t('recent') }));
   for (const rec of items) {
     box.append(el('button', { class: 'recent-item', onclick: () => openRecord(rec) },
-      el('span', { class: 'hist-title', text: rec.title || 'ללא כותרת' }),
-      rec.pos > 0 ? el('span', { class: 'hist-meta', text: 'נעצר באמצע' }) : null));
+      el('span', { class: 'hist-title', text: rec.title || t('untitled') }),
+      rec.pos > 0 ? el('span', { class: 'hist-meta', text: t('stoppedMid') }) : null));
   }
 }
 
@@ -146,17 +165,17 @@ async function drawRecent() {
 async function pasteButton() {
   const c = await readClipboard();
   if (c) { handleContent(c); return; }
-  const zone = el('div', { class: 'paste-zone', contenteditable: 'true', role: 'textbox', 'aria-label': 'אזור הדבקה', 'data-ph': 'לחיצה ארוכה כאן ← הדבק' });
+  const zone = el('div', { class: 'paste-zone', contenteditable: 'true', role: 'textbox', 'aria-label': t('pasteArea'), 'data-ph': t('pasteHere') });
   attachPasteZone(zone, handleContent);
-  openSheet('הדבקת הודעה', el('div', { class: 'paste-sheet' },
-    el('p', { class: 'note', text: 'לחץ לחיצה ארוכה בתוך המסגרת ובחר "הדבק". אם מופיעה גם האפשרות "הדבק כטקסט פשוט", אל תבחר בה.' }), zone));
+  openSheet(t('pasteSheetTitle'), el('div', { class: 'paste-sheet' },
+    el('p', { class: 'note', text: t('pasteSheetNote') }), zone));
   setTimeout(() => zone.focus(), 250);
 }
 
 function testVoice(lang) {
   player.pause();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(lang === 'he' ? 'זוהי דוגמה לקול בעברית, במהירות שבחרת.' : 'This is a sample of the English voice, at your chosen speed.');
+  const u = new SpeechSynthesisUtterance(t(lang === 'he' ? 'sampleHe' : 'sampleEn'));
   const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'he' ? 'he-IL' : 'en-US';
   u.rate = settings.get('rate');
@@ -167,18 +186,41 @@ function testVoice(lang) {
 
 function applyFontSize() { document.documentElement.style.setProperty('--fs', settings.get('fontSize') + 'px'); }
 
+/** Jump to a word and give it the bright "start here" mark. */
+function startFrom(ti, autoplay) {
+  player.seek(ti, autoplay);
+  follower.pick(ti);
+}
+
 function init() {
+  applyTheme();
+  applyLanguage();
   initSheet();
   controls = initControls(player);
+  dock = initDock({ isPlaying: () => player.playing });
   progress = initProgress({
     player,
-    onSeek: (ti) => { player.seek(ti); follower.reveal(state.tokens[ti].el, true); },
+    onSeek: (ti) => { startFrom(ti); follower.reveal(state.tokens[ti].el, true); },
   });
-  controls.onRate = () => progress.refresh();
+  controls.onRate = () => { progress.refresh(); syncMedia(); };
+  media = initMediaControls({
+    play: () => player.play(),
+    pause: () => player.pause(),
+    prev: () => player.step(-1),
+    next: () => player.step(1),
+    seekTo: (sec) => { if (player.ready) startFrom(progress.tokenAtTime(sec)); },
+  });
   applyFontSize();
 
   settings.onChange((k) => {
     if (k === 'fontSize') applyFontSize();
+    if (k === 'theme') applyTheme();
+    if (k === 'uiLang') {
+      applyLanguage();
+      controls.setPlaying(player.playing);
+      progress.relabel();
+      if ($('doc').hidden) drawRecent();
+    }
     if (k === 'mathLang' || k === 'voiceHe' || k === 'voiceEn') player.refresh();
   });
 
@@ -192,11 +234,12 @@ function init() {
   $('btnSettings').addEventListener('click', () => openSettings({ voices: state.voices, onTest: testVoice }));
   $('brand').addEventListener('click', goHome);
 
-  // Tap any word or formula to read from there.
+  // Tap any word or formula to read from there (this also tucks the buttons away).
   $('doc').addEventListener('click', (e) => {
-    const t = e.target.closest('[data-t]');
-    if (!t || (getSelection() && String(getSelection()).length > 1)) return;
-    player.seek(+t.dataset.t, true);
+    dock.close();
+    const w = e.target.closest('[data-t]');
+    if (!w || (getSelection() && String(getSelection()).length > 1)) return;
+    startFrom(+w.dataset.t, true);
   });
 
   if (!speechSupported()) $('noSpeech').hidden = false;
@@ -204,7 +247,13 @@ function init() {
   onVoicesChanged((v) => { state.voices = v; });
 
   addEventListener('pagehide', () => savePos(true));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { savePos(true); return; }
+    // Back on screen: if the device stopped the speech while we were away, pick it up again.
+    setTimeout(() => {
+      if (player.playing && !speechSynthesis.speaking && !speechSynthesis.pending) player.refresh();
+    }, 1500);
+  });
 
   const shared = takeSharedText();
   if (shared) handleContent(shared);

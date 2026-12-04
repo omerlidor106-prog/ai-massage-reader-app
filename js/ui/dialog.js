@@ -1,8 +1,10 @@
 // A small confirmation dialog (used before deleting) and a short status message ("toast").
 
+import { t } from '../i18n/i18n.js';
+
 const $ = (id) => document.getElementById(id);
 
-export function confirmDialog({ title, body = '', ok = 'אישור', cancel = 'ביטול', danger = false }) {
+export function confirmDialog({ title, body = '', ok = t('ok'), cancel = t('cancel'), danger = false }) {
   const dlg = $('dlg');
   $('dlgTitle').textContent = title;
   $('dlgBody').textContent = body;

@@ -68,29 +68,49 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
     inline: document.querySelectorAll('#doc .m:not(.d)').length,
     katexErrors: document.querySelectorAll('#doc .katex-error').length,
     spoken: window.__spoken.length,
-    current: !!document.querySelector('#doc .cw'),
+    sentence: !!document.querySelector('#doc .cs'),
+    bright: !!document.querySelector('#doc .cw'),
+    dockOpen: document.getElementById('controls').classList.contains('open'),
+    media: navigator.mediaSession && navigator.mediaSession.playbackState,
+    mediaTitle: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.title,
   }));
   assert.equal(info.display, 4, 'all 4 standalone formulas are shown');
   assert.ok(info.inline >= 20, 'formulas inside sentences are found');
   assert.equal(info.katexErrors, 0, 'every formula draws without errors');
-  assert.ok(info.spoken > 0 && info.current, 'reading starts and a word is highlighted');
+  assert.ok(info.spoken > 0 && info.sentence, 'reading starts and the sentence is highlighted');
+  assert.equal(info.bright, false, 'no bright word mark while just reading along');
+  assert.equal(info.dockOpen, false, 'the playback buttons start tucked away');
+  assert.equal(info.media, 'playing', 'the device media controls show it is playing');
+  assert.ok(info.mediaTitle, 'the media controls show the message title');
+
+  // Opens the tucked-away playback buttons (tap on the handle).
+  const openDock = async () => {
+    if (!(await page.$('#controls.open'))) await page.tap('#dockHandle');
+    await page.waitForSelector('#controls.open #btnPlay', { state: 'visible' });
+  };
 
   const words = await page.$$('#doc .w');
   await words[60].click();
   await page.waitForTimeout(300);
   const tapped = await page.evaluate(() => window.__spoken[window.__spoken.length - 1].text);
   assert.ok(tapped.startsWith(await words[60].textContent()), 'tapping a word reads from that word');
+  assert.equal(await words[60].evaluate((e) => e.classList.contains('cw')), true, 'the tapped word gets the bright mark');
+  assert.equal(await page.$$eval('#doc .cw', (l) => l.length), 1, 'only that word is marked brightly');
 
+  await openDock();
   await page.click('#faster');
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.__spoken[window.__spoken.length - 1].rate), 1.1, 'speed change applies at once');
 
+  await openDock();
   await page.click('#btnPlay');
   await page.click('#doc .mb .m');
   await page.waitForTimeout(300);
   assert.match(await page.evaluate(() => window.__spoken[window.__spoken.length - 1].text), /חלקי/, 'a formula is read in words');
 
+  await openDock();
   await page.click('#btnPlay');
+  assert.equal(await page.evaluate(() => navigator.mediaSession.playbackState), 'paused', 'pausing shows in the media controls');
   await page.click('#btnHistory');
   await page.waitForTimeout(300);
   assert.equal((await page.$$('.hist-item')).length, 1, 'the message is saved in history');
@@ -118,6 +138,19 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
   await page.$eval('#prog', (el) => { el.value = 0; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); });
   await page.waitForTimeout(200);
   assert.equal(await page.textContent('#progPct'), '0%', 'dragging the bar moves the reading position');
+
+  // Settings: English interface and dark look.
+  await page.click('#btnSettings');
+  await page.click('input[name=uiLang][value=en]');
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr', 'English turns the layout left-to-right');
+  assert.equal(await page.textContent('#btnPaste span'), 'Paste', 'the buttons are in English');
+  assert.equal(await page.textContent('#sheetTitle'), 'Settings', 'the open panel redraws in English');
+  await page.click('input[name=theme][value=dark]');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'dark look can be chosen');
+  await page.reload();
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dir, document.title].join()), 'dark,ltr,Message Reader', 'the choices are remembered');
 
   assert.deepEqual(errors, [], 'no script errors');
   console.log('browser smoke test: all checks passed');

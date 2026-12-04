@@ -4,6 +4,8 @@
 // "Time left" starts from a typical speaking pace and adjusts itself to the real voice
 // on this device as it listens to how fast the reading actually moves.
 
+import { t } from '../i18n/i18n.js';
+
 const $ = (id) => document.getElementById(id);
 const DEFAULT_CPS = 14; // characters per second at speed 1.0, a typical pace
 const MATH_FACTOR = 1.3; // a formula takes longer to say than its LaTeX length suggests
@@ -19,8 +21,8 @@ export function initProgress({ player, onSeek }) {
   let lastT = 0;
   let lastC = 0;
 
-  const tokenAtValue = (v) => {
-    const c = (v / 1000) * total;
+  const tokenAtValue = (v) => tokenAtChars((v / 1000) * total);
+  const tokenAtChars = (c) => {
     let lo = 0;
     let hi = cum.length - 2;
     while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (cum[mid] <= c) lo = mid; else hi = mid - 1; }
@@ -29,12 +31,16 @@ export function initProgress({ player, onSeek }) {
 
   const timeLeft = (chars) => {
     const sec = chars / (cps * player.rate);
-    if (sec < 50) return 'פחות מדקה';
+    if (sec < 50) return t('lessThanMinute');
     const min = Math.round(sec / 60);
-    return min === 1 ? 'נותרה כדקה' : `נותרו כ־${min} דקות`;
+    return min === 1 ? t('oneMinuteLeft') : t('minutesLeft', min);
   };
 
+  let shown = 0;
   const show = (c) => {
+    shown = c;
+    // The thin line on the edge of the screen when the buttons are tucked away.
+    document.getElementById('controls').style.setProperty('--p', (c / total).toFixed(4));
     bar.value = Math.round((c / total) * 1000);
     pct.textContent = Math.round((c / total) * 100) + '%';
     left.textContent = c >= total - 1 ? '' : timeLeft(total - c);
@@ -78,5 +84,14 @@ export function initProgress({ player, onSeek }) {
     onSeek(tokenAtValue(+bar.value));
   });
 
-  return { load, update, refresh: () => update(player.pos), done: () => show(total) };
+  return {
+    load,
+    update,
+    refresh: () => update(player.pos),
+    done: () => show(total),
+    relabel: () => { if (!dragging) show(shown); },
+    /** Length and position in seconds at normal speed (for the device's media controls). */
+    timing: (ti) => ({ duration: total / cps, position: (cum[ti] || 0) / cps }),
+    tokenAtTime: (sec) => tokenAtChars(sec * cps),
+  };
 }

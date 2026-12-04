@@ -1,7 +1,7 @@
 // Offline support: keeps a copy of the app on the device so it opens without internet.
 // When you change any file, raise VERSION so devices pick up the new copy.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'message-reader-' + VERSION;
 
 const FILES = [
@@ -29,6 +29,7 @@ const FILES = [
   'js/speech/voices.js',
   'js/speech/utterances.js',
   'js/speech/player.js',
+  'js/speech/background.js',
   'js/store/settings.js',
   'js/store/history.js',
   'js/ui/controls.js',
@@ -37,6 +38,10 @@ const FILES = [
   'js/ui/sheet.js',
   'js/ui/history-panel.js',
   'js/ui/settings-panel.js',
+  'js/ui/dock.js',
+  'js/ui/theme.js',
+  'js/i18n/i18n.js',
+  'js/i18n/strings.js',
   'vendor/marked/marked.esm.js',
   'vendor/katex/katex.min.js',
   'vendor/katex/katex.min.css',

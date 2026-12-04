@@ -1,9 +1,9 @@
 /*
 VOICE: a calm reading tool: quiet page, one confident accent, nothing competing with the text
 IDEA: a highlighter pen moving across a printed page
-PICTURE: the message itself, with a yellow marker on the sentence and a stronger mark on the word
+PICTURE: the message itself, with a yellow marker on the sentence (and a stronger mark on the word you tapped)
 COLOUR and TYPE: white paper and black ink; highlighter yellow; deep ink-blue for actions; system Hebrew fonts
-LAYOUT: top bar, one readable column (max 760px), a playback bar fixed at the bottom
+LAYOUT: a thin top bar, one readable column (max 760px), playback buttons tucked under a handle at the bottom
 */
 :root {
   color-scheme: light dark;
@@ -19,7 +19,7 @@ LAYOUT: top bar, one readable column (max 760px), a playback bar fixed at the bo
   --hl-w: light-dark(#ffd23f, #ffd23f);
   --hl-w-ink: #16181d;
   --danger: light-dark(#b3261e, #ff7b72);
-  --top-h: 60px;
+  --top-h: 48px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 :root[data-theme=light] { color-scheme: light; }
@@ -32,7 +32,8 @@ body {
   font: 16px/1.55 system-ui, "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
   overflow-x: clip;
 }
-body.has-doc { padding-bottom: calc(150px + var(--safe-b)); }
+body.has-doc { padding-bottom: calc(64px + var(--safe-b)); }
+body.dock-open { padding-bottom: calc(160px + var(--safe-b)); }
 body.sheet-open { overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }
 svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
@@ -45,10 +46,13 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
   background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 6px 0; font-weight: 800; font-size: 19px; }
-.brand svg { width: 30px; height: 30px; fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 0; font-weight: 800; font-size: 17px; }
+.brand svg { width: 26px; height: 26px; fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .brand svg rect { fill: color-mix(in srgb, var(--acc) 14%, transparent); }
-.top-actions { display: flex; align-items: center; gap: 6px; }
+.top-actions { display: flex; align-items: center; gap: 4px; }
+.top .btn { min-height: 36px; padding: 0 14px; border-radius: 10px; }
+.top .btn svg { width: 20px; height: 20px; }
+.top .icon-btn { width: 40px; height: 40px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -121,16 +125,39 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 /* tap targets and the highlighter */
 .doc [data-t] { cursor: pointer; border-radius: 4px; transition: background-color .12s; }
 .doc .w.cs, .doc .m.cs { background: var(--hl-s); box-shadow: .18em 0 0 var(--hl-s), -.18em 0 0 var(--hl-s); }
-.doc .w.cw { background: var(--hl-w); color: var(--hl-w-ink); box-shadow: .18em 0 0 var(--hl-w), -.18em 0 0 var(--hl-w); }
+.doc .w.cw { background: var(--hl-w); color: var(--hl-w-ink); box-shadow: .18em 0 0 var(--hl-w), -.18em 0 0 var(--hl-w); } /* the word you tapped */
 .doc .m.cw { background: var(--hl-s); outline: 3px solid var(--hl-w); outline-offset: 2px; }
 @media (hover: hover) { .doc [data-t]:hover { background: color-mix(in srgb, var(--acc) 12%, transparent); } }
 
-/* ---- playback bar ---- */
-.controls {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
-  background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px);
-  border-top: 1px solid var(--line); padding: 10px max(4vw, 12px) calc(10px + var(--safe-b));
+/* ---- playback buttons, tucked under a handle at the bottom ---- */
+.controls { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; pointer-events: none; --p: 0; }
+.dock-handle {
+  pointer-events: auto; display: block; width: 100%; height: calc(30px + var(--safe-b)); padding: 0; border: 0;
+  position: relative; touch-action: none; transition: opacity .2s;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 90%, transparent) 40%, transparent);
 }
+.dock-handle::before, .dock-grip::before {
+  content: ''; position: absolute; left: 50%; width: 48px; height: 5px; margin-left: -24px; border-radius: 3px;
+  background: var(--mute); opacity: .55;
+}
+.dock-handle::before { top: 12px; }
+.dock-handle:hover::before { opacity: .9; background: var(--acc); }
+/* a thin line along the bottom edge: how far the reading has got */
+.dock-handle::after {
+  content: ''; position: absolute; inset-inline-start: 0; bottom: 0; height: 3px;
+  width: calc(var(--p) * 100%); background: var(--acc); opacity: .8;
+}
+.controls.open .dock-handle { opacity: 0; pointer-events: none; }
+.dock-panel {
+  pointer-events: auto; position: absolute; inset-inline: 0; bottom: 0;
+  background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(0, 0, 0, .08);
+  padding: 0 max(4vw, 12px) calc(10px + var(--safe-b));
+  transform: translateY(105%); visibility: hidden; transition: transform .22s ease-out, visibility 0s linear .22s;
+}
+.controls.open .dock-panel { transform: none; visibility: visible; transition: transform .22s ease-out; }
+.dock-grip { display: block; position: relative; width: 100%; height: 22px; border: 0; padding: 0; background: none; }
+.dock-grip::before { top: 8px; }
 .bar { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .ctl {
   width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
@@ -163,9 +190,10 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
   background: var(--bg); box-shadow: 0 0 40px rgba(0, 0, 0, .25); display: flex; flex-direction: column;
   transform: translateX(100%); transition: transform .2s ease-out;
 }
+:root[dir=ltr] .panel { transform: translateX(-100%); }
 .sheet.open .shade { opacity: 1; }
 .sheet.open .panel { transform: none; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px; padding-inline-start: 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); }
 .panel-head h2 { margin: 0; font-size: 22px; }
 .panel-body { overflow-y: auto; padding: 16px 16px calc(24px + var(--safe-b)); flex: 1; }
 .note { color: var(--mute); margin: 0 0 14px; }
@@ -196,11 +224,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 dialog p { margin: 0 0 18px; color: var(--mute); overflow-wrap: anywhere; }
 .dlg-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .toast {
-  position: fixed; inset-inline: 16px; bottom: calc(160px + var(--safe-b)); z-index: 50; margin: 0 auto; max-width: 520px;
+  position: fixed; inset-inline: 16px; bottom: calc(44px + var(--safe-b)); z-index: 50; margin: 0 auto; max-width: 520px;
   background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-weight: 600; text-align: center;
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s;
 }
 .toast.show { opacity: 1; transform: none; }
+body.dock-open .toast { bottom: calc(170px + var(--safe-b)); }
 body:not(.has-doc) .toast { bottom: calc(24px + var(--safe-b)); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
