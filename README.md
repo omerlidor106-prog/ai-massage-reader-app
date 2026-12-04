@@ -1,2 +1,2 @@
 # ai-message-reader-app
-an app that's reads massages from chat-bots
+An app that reads messages from AI chatbots aloud, in Hebrew and English.

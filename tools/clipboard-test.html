@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בדיקת העתקה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm lab instrument, plain and clear for a non-programmer
+IDEA: a specimen slide: drop the sample in the well, read the result strip
+PICTURE: the large paste well itself, then the verdict strip
+COLOUR and TYPE: white or deep ink ground, one signal blue, green/amber/red only for verdicts; Assistant
+LAYOUT: one centred column, numbered steps, the well, verdict, details
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#14171c,#e9edf2);--mute:light-dark(#5b6470,#9aa4b1);
+  --line:light-dark(#dfe3e8,#2a3038);--card:light-dark(#f5f7f9,#171b21);--acc:light-dark(#0a5bd8,#5b9bff);
+  --ok:light-dark(#0f7b3f,#4cc782);--warn:light-dark(#9a5b00,#f0b04a);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 64px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 24px}
+ol{margin:0 0 20px;padding-inline-start:1.4em}ol li{margin:4px 0}
+#well{min-height:170px;border:2px dashed var(--acc);border-radius:16px;padding:20px;background:var(--card);
+  font-size:18px;outline:none;display:flex;align-items:center;justify-content:center;text-align:center;cursor:text}
+#well:focus{border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+#well:empty::before{content:attr(data-ph);color:var(--mute)}
+#res[hidden]{display:none}
+.verdict{margin:24px 0 16px;padding:18px 20px;border-radius:14px;border-inline-start:6px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.verdict b{display:block;font-size:22px;line-height:1.25;margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 20px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fact span{display:block;color:var(--mute);font-size:14px}.fact strong{font-size:24px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{min-height:1.6em;color:var(--ok);font-weight:600;margin:-8px 0 16px}
+details{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--card)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600}
+pre{overflow-x:auto;margin:0;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;max-height:340px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
+.eq{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;padding:6px 16px;border-top:1px solid var(--line)}
+.eq i{font-style:normal;color:var(--mute);margin-right:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>בדיקת העתקה</h1>
+<p class="lead">הדף הזה בודק מה בדיוק נכנס לזיכרון ההעתקה כשמעתיקים הודעה מצ'אט. שום דבר לא נשמר ולא נשלח לשום מקום.</p>
+<ol>
+  <li>ב־Gemini, לחץ על <b>כפתור ההעתקה</b> שמתחת לתשובה.</li>
+  <li>חזור לכאן, לחץ <b>לחיצה ארוכה</b> בתוך המסגרת הכחולה ובחר <b>"הדבק"</b> (לא "הדבק כטקסט פשוט"). במחשב אפשר ללחוץ על המקשים Ctrl+V.</li>
+  <li>לחץ על <b>"העתק דוח"</b> והדבק אותו בצ'אט עם Claude.</li>
+</ol>
+<div id="well" contenteditable="true" role="textbox" aria-label="אזור הדבקה" data-ph="לחיצה ארוכה כאן ← הדבק"></div>
+
+<section id="res" hidden>
+  <div class="verdict" id="verdict"></div>
+  <div class="facts" id="facts"></div>
+  <div class="btns">
+    <button class="main" id="copyReport">העתק דוח</button>
+    <button id="copyHtml">העתק גרסה מעוצבת מלאה</button>
+    <button id="again">נקה ונסה שוב</button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div id="details"></div>
+</section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const well = $('well');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last = null;
+
+well.addEventListener('paste', e => {
+  e.preventDefault();
+  const dt = e.clipboardData;
+  const types = dt ? Array.from(dt.types) : [];
+  const data = {};
+  for (const t of types) { if (t === 'Files') continue; try { data[t] = dt.getData(t); } catch (_) { data[t] = ''; } }
+  const files = dt && dt.files ? Array.from(dt.files).map(f => (f.type || 'unknown') + ' (' + f.size + ' bytes)') : [];
+  analyze(types, data, files, false);
+});
+
+// Some keyboards (e.g. a clipboard chip in the keyboard) insert text without a paste event.
+well.addEventListener('input', () => {
+  const text = well.innerText || '';
+  if (!text.trim()) return;
+  const html = well.innerHTML;
+  well.innerHTML = '';
+  analyze(['(inserted by keyboard, no paste event)'], {'text/plain': text, 'text/html': html}, [], true);
+});
+
+function analyze(types, data, files, viaKeyboard) {
+  const html = data['text/html'] || '';
+  const text = data['text/plain'] || '';
+  const r = { types, files, viaKeyboard, textLen: text.length, htmlLen: html.length, eqs: [] };
+  r.textCmds = (text.match(/\\[a-zA-Z]+/g) || []).length;
+  r.textDollars = (text.match(/\$/g) || []).length;
+  r.textDisplay = (text.match(/\$\$|\\\[/g) || []).length;
+  if (html && !viaKeyboard) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const seen = new Set();
+    const add = (tex, block, src) => {
+      tex = (tex || '').trim(); if (!tex) return;
+      const k = tex + '|' + block; if (seen.has(k)) return; seen.add(k);
+      r.eqs.push({ tex, block, src });
+    };
+    doc.querySelectorAll('annotation').forEach(a => {
+      if (!/tex/i.test(a.getAttribute('encoding') || '')) return;
+      const m = a.closest('math');
+      const block = !!(a.closest('.katex-display') || (m && m.getAttribute('display') === 'block'));
+      add(a.textContent, block, 'annotation');
+    });
+    doc.querySelectorAll('[data-math],[data-latex],[data-tex]').forEach(el => {
+      const tex = el.getAttribute('data-math') || el.getAttribute('data-latex') || el.getAttribute('data-tex');
+      const block = /block|display/i.test(el.className || '') || el.tagName === 'DIV';
+      add(tex, block, 'attribute');
+    });
+    r.mathTags = doc.querySelectorAll('math').length;
+    r.katex = doc.querySelectorAll('.katex').length;
+    r.imgs = doc.querySelectorAll('img').length;
+    r.heads = doc.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+    r.bold = doc.querySelectorAll('b,strong').length;
+    r.lis = doc.querySelectorAll('li').length;
+  }
+  last = { r, data };
+  render(r, data);
+}
+
+function verdictOf(r) {
+  if (r.viaKeyboard) return ['warn', 'הטקסט הוכנס דרך המקלדת ולא דרך "הדבק"', 'במצב כזה מגיע רק טקסט פשוט. נסה שוב: לחיצה ארוכה בתוך המסגרת ואז "הדבק" מהתפריט שקופץ.'];
+  const blocks = r.eqs.filter(e => e.block).length;
+  if (!r.htmlLen) return ['bad', 'הגיע רק טקסט פשוט', 'הגרסה המעוצבת לא נשמרה בהעתקה. לחץ על "העתק דוח" ושלח ל־Claude, ונבחר יחד את הכיוון הבא.'];
+  if (blocks) return ['ok', 'מצוין: הגרסה המעוצבת הגיעה, כולל המשוואות הגדולות', 'נמצאו ' + r.eqs.length + ' משוואות, מתוכן ' + blocks + ' בשורה נפרדת. לחץ על "העתק דוח" ושלח ל־Claude.'];
+  if (r.eqs.length) return ['warn', 'הגרסה המעוצבת הגיעה, אבל בלי משוואות בשורה נפרדת', 'נמצאו ' + r.eqs.length + ' משוואות בתוך השורה בלבד. לחץ על "העתק דוח" ושלח ל־Claude.'];
+  return ['warn', 'הגרסה המעוצבת הגיעה, אבל לא זוהו בה משוואות', 'ייתכן שהן שמורות בצורה אחרת. לחץ על "העתק דוח" ושלח ל־Claude, וגם "העתק גרסה מעוצבת מלאה" אם הוא יבקש.'];
+}
+
+function render(r, data) {
+  const [kind, title, sub] = verdictOf(r);
+  const v = $('verdict');
+  v.style.setProperty('--c', 'var(--' + kind + ')');
+  v.innerHTML = '<b>' + esc(title) + '</b>' + esc(sub);
+  const facts = [
+    ['גרסאות שהגיעו', r.types.filter(t => t !== 'Files').length],
+    ['משוואות שזוהו', r.eqs.length],
+    ['מתוכן בשורה נפרדת', r.eqs.filter(e => e.block).length],
+    ['כותרות', r.heads ?? 0],
+  ];
+  $('facts').innerHTML = facts.map(([k, n]) => '<div class="fact"><span>' + esc(k) + '</span><strong>' + esc(n) + '</strong></div>').join('');
+  $('copyHtml').hidden = !r.htmlLen || r.viaKeyboard;
+  const parts = [];
+  if (r.eqs.length) parts.push('<details open><summary>המשוואות שזוהו (' + r.eqs.length + ')</summary>' +
+    r.eqs.map(e => '<div class="eq"><i>' + (e.block ? 'block ' : 'inline') + '</i>' + esc(e.tex) + '</div>').join('') + '</details>');
+  for (const [t, val] of Object.entries(data)) {
+    parts.push('<details><summary>' + esc(t) + ' (' + val.length + ' תווים)</summary><pre>' + esc(val.slice(0, 20000)) + (val.length > 20000 ? '\n…' : '') + '</pre></details>');
+  }
+  $('details').innerHTML = parts.join('');
+  $('msg').textContent = '';
+  $('res').hidden = false;
+  $('res').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+function report() {
+  const { r, data } = last;
+  const L = [];
+  L.push('Clipboard test report');
+  L.push('UA: ' + navigator.userAgent);
+  L.push('Types: ' + r.types.join(', ') + (r.files.length ? ' | files: ' + r.files.join(', ') : ''));
+  L.push('Via keyboard (no paste event): ' + r.viaKeyboard);
+  L.push('text/plain: ' + r.textLen + ' chars, \\commands: ' + r.textCmds + ', $ signs: ' + r.textDollars + ', display markers: ' + r.textDisplay);
+  if (r.htmlLen) L.push('text/html: ' + r.htmlLen + ' chars, <math>: ' + r.mathTags + ', .katex: ' + r.katex + ', img: ' + r.imgs + ', headings: ' + r.heads + ', bold: ' + r.bold + ', li: ' + r.lis);
+  L.push('Equations found: ' + r.eqs.length + ' (block: ' + r.eqs.filter(e => e.block).length + ')');
+  r.eqs.forEach(e => L.push('  [' + (e.block ? 'block' : 'inline') + '/' + e.src + '] ' + e.tex));
+  const html = data['text/html'] || '';
+  if (html) { L.push('--- text/html, first 4000 chars ---'); L.push(html.slice(0, 4000)); }
+  const text = data['text/plain'] || '';
+  if (text) { L.push('--- text/plain, first 1500 chars ---'); L.push(text.slice(0, 1500)); }
+  return L.join('\n');
+}
+
+async function copy(str, okMsg) {
+  try { await navigator.clipboard.writeText(str); $('msg').textContent = okMsg; }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = str; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    $('msg').textContent = ok ? okMsg : 'ההעתקה נחסמה. פתח את החלקים שלמטה, סמן את הטקסט והעתק ידנית.';
+  }
+}
+$('copyReport').addEventListener('click', () => last && copy(report(), 'הדוח הועתק. עכשיו הדבק אותו בצ\'אט עם Claude.'));
+$('copyHtml').addEventListener('click', () => last && copy(last.data['text/html'] || '', 'הגרסה המעוצבת המלאה הועתקה.'));
+$('again').addEventListener('click', () => { last = null; $('res').hidden = true; well.innerHTML = ''; well.focus(); window.scrollTo({ top: 0 }); });
+}
+</script>
+</body>
+</html>
