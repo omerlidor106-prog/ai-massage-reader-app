@@ -11,4 +11,6 @@ An app that reads messages from AI chatbots aloud, in Hebrew and English.
 
 Works on Android and Windows (Chrome or Edge). Installable from the browser, works offline.
 
+**Open the app:** https://omerlidor106-prog.github.io/ai-message-reader-app/
+
 Developer notes are in `CLAUDE.md`. Tests: `npm test` and `npm run test:browser`.
