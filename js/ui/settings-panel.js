@@ -5,6 +5,7 @@ import { settings } from '../store/settings.js';
 import { voicesFor, pickVoice } from '../speech/voices.js';
 import { openSheet, el } from './sheet.js';
 import { t } from '../i18n/i18n.js';
+import { isNative, nativeVersion, APK_URL } from '../android/bridge.js';
 
 /**
  * @param {object} o
@@ -65,6 +66,17 @@ export function openSettings(o) {
     toggle('autoPlay', t('autoPlay')),
     el('details', { class: 'help' }, el('summary', { text: t('keysTitle') }),
       el('ul', {}, ...t('keys').map((k) => el('li', { text: k })))),
+    androidRow(),
   );
   openSheet(t('settings'), body);
+}
+
+/** On Android in the browser: where to get the app. Inside the app: its version. */
+function androidRow() {
+  if (isNative) return el('p', { class: 'note', text: t('appVersion', nativeVersion()) });
+  if (!/Android/i.test(navigator.userAgent)) return null;
+  return el('div', { class: 'field' },
+    el('span', { class: 'label', text: t('androidApp') }),
+    el('p', { class: 'note', text: t('androidAppNote') }),
+    el('a', { class: 'btn primary', href: APK_URL, download: 'message-reader.apk', text: t('androidAppGet') }));
 }

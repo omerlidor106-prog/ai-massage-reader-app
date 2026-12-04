@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">קורא הודעות</string>
+    <string name="channel">הקראה</string>
+    <string name="play">הקרא</string>
+    <string name="pause">השהה</string>
+    <string name="prev">המשפט הקודם</string>
+    <string name="next">המשפט הבא</string>
+</resources>

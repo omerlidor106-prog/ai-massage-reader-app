@@ -13,4 +13,6 @@ Works on Android and Windows (Chrome or Edge). Installable from the browser, wor
 
 **Open the app:** https://omerlidor106-prog.github.io/ai-message-reader-app/
 
-Developer notes are in `CLAUDE.md`. Tests: `npm test` and `npm run test:browser`.
+**Android app** (keeps reading with the screen off, with media controls): https://omerlidor106-prog.github.io/ai-message-reader-app/download/message-reader.apk
+
+Developer notes are in `CLAUDE.md`. Tests: `npm test`, `npm run test:browser` and `npm run test:android`.

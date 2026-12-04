@@ -1,8 +1,15 @@
 // Every way a message can arrive: the paste button, a long-press paste, Ctrl+V,
 // or Android's "Share" menu. Each hands back { html, text }.
 
+import { isNative, call } from '../android/bridge.js';
+
 /** Paste button: read the clipboard directly (asks permission on some devices). */
 export async function readClipboard() {
+  if (isNative) {
+    let c = null;
+    try { c = JSON.parse(call('clipboard') || 'null'); } catch (e) { /* nothing usable */ }
+    return c && (c.html || c.text) ? { html: c.html || '', text: c.text || '' } : null;
+  }
   const cb = navigator.clipboard;
   if (cb && cb.read) {
     try {

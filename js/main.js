@@ -9,13 +9,16 @@ import { buildSentences } from './reader/sentences.js';
 import { Follower } from './reader/follow.js';
 import { buildParts } from './speech/utterances.js';
 import { Player } from './speech/player.js';
+import { NativePlayer } from './android/native-player.js';
+import { isNative, call } from './android/bridge.js';
+import { initAndroidShell, speakSample } from './android/shell.js';
 import { initMediaControls } from './speech/background.js';
 import { loadVoices, onVoicesChanged, pickVoice, speechSupported } from './speech/voices.js';
 import { settings } from './store/settings.js';
 import { history } from './store/history.js';
 import { initControls } from './ui/controls.js';
 import { initProgress } from './ui/progress.js';
-import { initSheet, openSheet, closeSheet, el } from './ui/sheet.js';
+import { initSheet, openSheet, closeSheet, isSheetOpen, el } from './ui/sheet.js';
 import { openHistory } from './ui/history-panel.js';
 import { openSettings } from './ui/settings-panel.js';
 import { toast } from './ui/dialog.js';
@@ -25,7 +28,8 @@ import { t, applyLanguage } from './i18n/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 // Chrome on Android stops a page's speech whenever the page is off screen.
-const STOPS_WHEN_HIDDEN = /Android/i.test(navigator.userAgent);
+// (Inside the Android app, Android itself speaks, so it keeps going.)
+const STOPS_WHEN_HIDDEN = !isNative && /Android/i.test(navigator.userAgent);
 const state = { voices: [], tokens: [], sentences: [], blockLangs: [], docId: null, warnedNoHebrew: false };
 
 // ---- reading engine ------------------------------------------------------------
@@ -40,7 +44,7 @@ let controls = null;
 let progress = null;
 let dock = null;
 let media = null;
-const player = new Player({
+const player = new (isNative ? NativePlayer : Player)({
   voiceFor(lang) {
     const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
     if (!v && lang === 'he' && state.voices.length && !state.warnedNoHebrew) {
@@ -76,6 +80,7 @@ function syncMedia() {
 
 let lock = null;
 async function wakeLock(on) {
+  if (isNative) { call('keepScreenOn', on); return; }
   try {
     if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
     else if (!on && lock) { await lock.release(); lock = null; }
@@ -101,6 +106,7 @@ function showDoc(result, rec) {
   $('controls').hidden = false;
   document.body.classList.add('has-doc');
   media.setTitle((rec && rec.title) || result.title, t('appName'));
+  call('setTitle', (rec && rec.title) || result.title || '');
   if (!tokens.length) { toast(t('toastNoText')); return; }
   if (pos > 0) {
     follower.word(pos);
@@ -176,6 +182,11 @@ async function pasteButton() {
 
 function testVoice(lang) {
   player.pause();
+  if (isNative) {
+    const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
+    speakSample(t(lang === 'he' ? 'sampleHe' : 'sampleEn'), lang, v ? v.voiceURI : '', settings.get('rate'));
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t(lang === 'he' ? 'sampleHe' : 'sampleEn'));
   const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
@@ -211,7 +222,11 @@ function init() {
     prev: () => player.step(-1),
     next: () => player.step(1),
     seekTo: (sec) => { if (player.ready) startFrom(progress.tokenAtTime(sec)); },
-  }, { keepAlive: !STOPS_WHEN_HIDDEN });
+  }, { keepAlive: !STOPS_WHEN_HIDDEN && !isNative });
+  initAndroidShell({
+    onShare: (text) => handleContent({ html: '', text }),
+    onBack: () => { if (isSheetOpen()) { closeSheet(); return true; } return false; },
+  });
   applyFontSize();
 
   settings.onChange((k) => {

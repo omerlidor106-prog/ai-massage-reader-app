@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Message Reader</string>
+    <string name="channel">Reading</string>
+    <string name="play">Read</string>
+    <string name="pause">Pause</string>
+    <string name="prev">Previous sentence</string>
+    <string name="next">Next sentence</string>
+</resources>

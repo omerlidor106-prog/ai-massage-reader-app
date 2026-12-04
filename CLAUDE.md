@@ -14,9 +14,9 @@ The owner is not a programmer: explain changes in plain language, without jargon
 - No build step and no runtime dependencies beyond `vendor/` (KaTeX, marked). Plain ES modules.
 - When you add, remove or rename a file the app loads, update the `FILES` list in `sw.js`
   and raise `VERSION` there (otherwise installed copies keep the old files).
-- Tests: `npm test` (formula detection, formula speech, offline file list) and
-  `npm run test:browser` (full flow in a headless phone-sized browser with fake speech).
-  Run both before saving.
+- Tests: `npm test` (formula detection, formula speech, offline file list),
+  `npm run test:browser` (full flow in a headless phone-sized browser with fake speech) and
+  `npm run test:android` (the page driving a fake Android app). Run all before saving.
 
 ## Map
 - `js/import/` — getting text in: clipboard/share (`sources.js`), choosing HTML vs text
@@ -45,9 +45,28 @@ The owner is not a programmer: explain changes in plain language, without jargon
   formulas appear as raw LaTeX with no `$` markers in both. So: always prefer the HTML.
 - Gemini's Share button may send only a link, not the text.
 - Chrome on Android always stops a web page's speech once the page is off screen (Chromium's
-  TtsController "stop speaking when hidden" rule; no web workaround). So on Android the app
-  pauses cleanly when hidden and offers ▶ on return; the silent-audio media notification is
-  used only elsewhere (Windows/desktop). Real screen-off reading on Android needs a native
-  wrapper app using Android's own text-to-speech.
+  TtsController "stop speaking when hidden" rule; no web workaround). So in Chrome on Android
+  the app pauses cleanly when hidden and offers ▶ on return; the silent-audio media
+  notification is used only on desktop. Screen-off reading on Android = the Android app below.
+
+## The Android app (`android/`)
+- A thin native shell: `MainActivity` shows the live site in a WebView (so web changes reach
+  it by themselves, offline via the service worker), `ReaderService` speaks with Android's
+  own TextToSpeech as a foreground media service (notification + lock screen, prev/play/next),
+  `Bridge` is `window.AndroidReader` in the page. Plain Java 8 (no lambdas), no libraries.
+- Page side: `js/android/` — `bridge.js` (detect app, reports, NEED_VERSION, APK_URL),
+  `native-player.js` (same interface as `js/speech/player.js`: sends the whole message as
+  spoken parts + start part/offset, follows start/word/state/end/sync reports), `shell.js`
+  (back button, shared text, voice sample, "please update" dialog).
+- Build: `npm run build:android` with PLATFORM_JAR (Maven Central
+  org.robolectric:android-all:14-robolectric-10818077), KEYSTORE and KEYSTORE_PASS. Tools come
+  from Ubuntu packages (aapt, dalvik-exchange, zipalign, apksigner); Google's SDK server is
+  blocked in Claude's cloud. Output: `download/message-reader.apk` (served by the site; commit it).
+- Signing key: private repo omerlidor106-prog/my-claude-repository-, folder
+  `android-signing/message-reader/` (jks + password.txt). Never put it in this public repo.
+- Changing the Java side: raise `Bridge.VERSION`, rebuild, commit the apk. If the page needs
+  the new Java side, also raise `NEED_VERSION` in `js/android/bridge.js` — older apps then get
+  an "update" dialog that downloads the new file. Tell the owner when an install is needed.
+- Not testable here (no emulator): `tests/android-bridge.cjs` fakes the app to test the page side.
 - The sentence marker uses the CSS Custom Highlight API (one continuous stroke, spaces
   included), with per-word classes as fallback (`follow.js`).

@@ -57,7 +57,7 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 18px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--card); font-weight: 650;
+  border: 1px solid var(--line); background: var(--card); font-weight: 650; text-decoration: none;
 }
 .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
