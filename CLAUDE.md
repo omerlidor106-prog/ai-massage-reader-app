@@ -44,6 +44,10 @@ The owner is not a programmer: explain changes in plain language, without jargon
   text drops standalone formulas; the HTML has them as `<code>` blocks containing LaTeX. Inline
   formulas appear as raw LaTeX with no `$` markers in both. So: always prefer the HTML.
 - Gemini's Share button may send only a link, not the text.
-- Background reading with the screen off is best-effort: browsers don't promise it for
-  speech. If the speech was stopped while hidden, it restarts from the current word when the
-  app comes back on screen (`main.js`, visibilitychange).
+- Chrome on Android always stops a web page's speech once the page is off screen (Chromium's
+  TtsController "stop speaking when hidden" rule; no web workaround). So on Android the app
+  pauses cleanly when hidden and offers ▶ on return; the silent-audio media notification is
+  used only elsewhere (Windows/desktop). Real screen-off reading on Android needs a native
+  wrapper app using Android's own text-to-speech.
+- The sentence marker uses the CSS Custom Highlight API (one continuous stroke, spaces
+  included), with per-word classes as fallback (`follow.js`).

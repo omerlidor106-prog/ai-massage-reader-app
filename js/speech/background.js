@@ -5,6 +5,10 @@
 // Browsers only give a page media controls, and keep it running in the background,
 // while it is playing audio. Speech alone does not count, so while reading, a silent
 // sound plays on a loop next to it.
+//
+// Not on Android: Chrome there always stops a page's speech once the page is off screen
+// (a deliberate rule in Chrome), so a media notification would only promise what can't
+// happen. There, main.js stops cleanly instead and offers to continue on return.
 
 const SILENT_SECONDS = 30;
 
@@ -31,7 +35,7 @@ function silentWavUrl(seconds) {
  * @param {() => void} a.next
  * @param {(sec: number) => void} a.seekTo   jump to a time on the media scrubber
  */
-export function initMediaControls(a) {
+export function initMediaControls(a, { keepAlive = true } = {}) {
   const ms = navigator.mediaSession;
   let audio = null;
   let want = false;
@@ -63,7 +67,7 @@ export function initMediaControls(a) {
     /** Call when reading starts or stops. Starting must follow a tap the first time. */
     setPlaying(on) {
       want = on;
-      if (on) ensureAudio().play().catch(() => {});
+      if (on && keepAlive) ensureAudio().play().catch(() => {});
       else if (audio) audio.pause();
       if (ms) ms.playbackState = on ? 'playing' : 'paused';
     },

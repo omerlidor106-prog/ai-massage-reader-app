@@ -24,6 +24,8 @@ import { applyTheme } from './ui/theme.js';
 import { t, applyLanguage } from './i18n/i18n.js';
 
 const $ = (id) => document.getElementById(id);
+// Chrome on Android stops a page's speech whenever the page is off screen.
+const STOPS_WHEN_HIDDEN = /Android/i.test(navigator.userAgent);
 const state = { voices: [], tokens: [], sentences: [], blockLangs: [], docId: null, warnedNoHebrew: false };
 
 // ---- reading engine ------------------------------------------------------------
@@ -209,7 +211,7 @@ function init() {
     prev: () => player.step(-1),
     next: () => player.step(1),
     seekTo: (sec) => { if (player.ready) startFrom(progress.tokenAtTime(sec)); },
-  });
+  }, { keepAlive: !STOPS_WHEN_HIDDEN });
   applyFontSize();
 
   settings.onChange((k) => {
@@ -248,8 +250,20 @@ function init() {
 
   addEventListener('pagehide', () => savePos(true));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { savePos(true); return; }
-    // Back on screen: if the device stopped the speech while we were away, pick it up again.
+    if (document.hidden) {
+      // Stop cleanly (remembering the word) rather than let the browser cut it off.
+      if (STOPS_WHEN_HIDDEN && player.playing) { player.pause(); state.stoppedHidden = true; }
+      savePos(true);
+      return;
+    }
+    if (state.stoppedHidden) {
+      state.stoppedHidden = false;
+      follower.pick(player.pos);
+      dock.open();
+      toast(t('toastStoppedHidden'), 6000);
+      return;
+    }
+    // Back on screen: if the speech was stopped while we were away, pick it up again.
     setTimeout(() => {
       if (player.playing && !speechSynthesis.speaking && !speechSynthesis.pending) player.refresh();
     }, 1500);

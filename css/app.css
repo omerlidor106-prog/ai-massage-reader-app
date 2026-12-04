@@ -124,9 +124,16 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 
 /* tap targets and the highlighter */
 .doc [data-t] { cursor: pointer; border-radius: 4px; transition: background-color .12s; }
-.doc .w.cs, .doc .m.cs { background: var(--hl-s); box-shadow: .18em 0 0 var(--hl-s), -.18em 0 0 var(--hl-s); }
-.doc .w.cw { background: var(--hl-w); color: var(--hl-w-ink); box-shadow: .18em 0 0 var(--hl-w), -.18em 0 0 var(--hl-w); } /* the word you tapped */
-.doc .m.cw { background: var(--hl-s); outline: 3px solid var(--hl-w); outline-offset: 2px; }
+/* One continuous marker over the whole sentence (colours written out: the highlight
+   feature does not read the colour variables in every browser version). */
+::highlight(reading) { background-color: #fff4b3; }
+::highlight(picked) { background-color: #ffd23f; color: #16181d; } /* the word you tapped */
+:root[data-theme=dark] ::highlight(reading) { background-color: rgba(255, 214, 0, .2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) ::highlight(reading) { background-color: rgba(255, 214, 0, .2); } }
+/* Fallback for browsers without that feature: mark word by word. */
+:root:not(.hl-api) .doc :is(.w, .m).cs { background: var(--hl-s); box-shadow: .18em 0 0 var(--hl-s), -.18em 0 0 var(--hl-s); }
+:root:not(.hl-api) .doc .w.cw { background: var(--hl-w); color: var(--hl-w-ink); box-shadow: .18em 0 0 var(--hl-w), -.18em 0 0 var(--hl-w); }
+:root:not(.hl-api) .doc .m.cw { outline: 3px solid var(--hl-w); outline-offset: 2px; }
 @media (hover: hover) { .doc [data-t]:hover { background: color-mix(in srgb, var(--acc) 12%, transparent); } }
 
 /* ---- playback buttons, tucked under a handle at the bottom ---- */
