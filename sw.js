@@ -1,7 +1,7 @@
 // Offline support: keeps a copy of the app on the device so it opens without internet.
 // When you change any file, raise VERSION so devices pick up the new copy.
 
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'message-reader-' + VERSION;
 
 const FILES = [
@@ -83,8 +83,12 @@ self.addEventListener('activate', (e) => {
 // Serve from the device copy at once, and refresh that copy in the background.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isPage = req.mode === 'navigate';
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // Downloads (the Android install file) go straight to the network, never the app page.
+  if (url.pathname.endsWith('.apk')) return;
+  // Only opening the app itself gets the saved app page.
+  const isPage = req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const key = isPage ? './' : req;
     const cached = await cache.match(key, { ignoreSearch: isPage });

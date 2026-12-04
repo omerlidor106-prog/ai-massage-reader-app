@@ -61,7 +61,9 @@ The owner is not a programmer: explain changes in plain language, without jargon
 - Build: `npm run build:android` with PLATFORM_JAR (Maven Central
   org.robolectric:android-all:14-robolectric-10818077), KEYSTORE and KEYSTORE_PASS. Tools come
   from Ubuntu packages (aapt, dalvik-exchange, zipalign, apksigner); Google's SDK server is
-  blocked in Claude's cloud. Output: `download/message-reader.apk` (served by the site; commit it).
+  blocked in Claude's cloud. Output: `download/message-reader.apk` (commit it). People download it
+  from raw.githubusercontent.com (APK_URL), NOT the site: the site's service worker would catch
+  the link inside its scope (sw.js now also lets .apk and non-app navigations through).
 - Signing key: private repo omerlidor106-prog/my-claude-repository-, folder
   `android-signing/message-reader/` (jks + password.txt). Never put it in this public repo.
 - Changing the Java side: raise `Bridge.VERSION`, rebuild, commit the apk. If the page needs

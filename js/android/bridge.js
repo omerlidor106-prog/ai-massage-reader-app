@@ -13,7 +13,8 @@ export const isNative = !!bridge;
  */
 export const NEED_VERSION = 1;
 
-export const APK_URL = 'https://omerlidor106-prog.github.io/ai-message-reader-app/download/message-reader.apk';
+// Served from GitHub directly (not the site), so the site's offline copy can't intercept it.
+export const APK_URL = 'https://raw.githubusercontent.com/omerlidor106-prog/ai-message-reader-app/main/download/message-reader.apk';
 
 export function nativeVersion() {
   try { return bridge ? bridge.version() : 0; } catch (e) { return 0; }
