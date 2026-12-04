@@ -12,6 +12,7 @@ import { loadVoices, onVoicesChanged, pickVoice, speechSupported } from './speec
 import { settings } from './store/settings.js';
 import { history } from './store/history.js';
 import { initControls } from './ui/controls.js';
+import { initProgress } from './ui/progress.js';
 import { initSheet, openSheet, closeSheet, el } from './ui/sheet.js';
 import { openHistory } from './ui/history-panel.js';
 import { openSettings } from './ui/settings-panel.js';
@@ -29,6 +30,7 @@ const follower = new Follower({
 });
 
 let controls = null;
+let progress = null;
 const player = new Player({
   voiceFor(lang) {
     const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
@@ -42,8 +44,8 @@ const player = new Player({
   on: {
     state(on) { controls.setPlaying(on); wakeLock(on); if (!on) savePos(true); },
     sentence(si) { follower.sentence(si); },
-    word(ti) { follower.word(ti); savePos(false); },
-    end() { savePos(true, 0); },
+    word(ti) { follower.word(ti); progress.update(ti); savePos(false); },
+    end() { savePos(true, 0); progress.done(); },
   },
 });
 
@@ -74,8 +76,10 @@ function showDoc(result, rec) {
   state.sentences = buildSentences(tokens);
   state.docId = rec ? rec.id : null;
   follower.load(tokens, state.sentences);
+  progress.load(tokens);
   const pos = rec && rec.pos > 0 && rec.pos < tokens.length ? rec.pos : 0;
   player.load(tokens, state.sentences, pos);
+  progress.update(pos);
   $('empty').hidden = true;
   $('doc').hidden = false;
   $('controls').hidden = false;
@@ -166,6 +170,11 @@ function applyFontSize() { document.documentElement.style.setProperty('--fs', se
 function init() {
   initSheet();
   controls = initControls(player);
+  progress = initProgress({
+    player,
+    onSeek: (ti) => { player.seek(ti); follower.reveal(state.tokens[ti].el, true); },
+  });
+  controls.onRate = () => progress.refresh();
   applyFontSize();
 
   settings.onChange((k) => {

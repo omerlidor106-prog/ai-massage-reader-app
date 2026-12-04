@@ -1,4 +1,4 @@
-// The playback bar at the bottom: play/pause, previous/next sentence, and speed.
+// The playback bar at the bottom: play/pause, previous/next sentence, and speed (− / +).
 // Speed changes take effect immediately, from the word being read.
 
 import { settings } from '../store/settings.js';
@@ -11,19 +11,17 @@ const fmtRate = (r) => r.toFixed(Math.round(r * 100) % 10 ? 2 : 1) + '×';
 
 export function initControls(player) {
   const play = $('btnPlay');
-  const slider = $('rate');
   const out = $('rateOut');
 
   const showRate = (r) => {
     out.textContent = fmtRate(r);
-    slider.value = r;
-    slider.setAttribute('aria-valuetext', fmtRate(r));
   };
   const setRate = (r) => {
     r = Math.round(Math.min(MAX_RATE, Math.max(MIN_RATE, r)) * 20) / 20;
     settings.set('rate', r);
     player.setRate(r);
     showRate(r);
+    if (api.onRate) api.onRate(r);
   };
   player.rate = settings.get('rate');
   showRate(player.rate);
@@ -33,7 +31,6 @@ export function initControls(player) {
   $('btnNext').addEventListener('click', () => player.step(1));
   $('slower').addEventListener('click', () => setRate(player.rate - 0.1));
   $('faster').addEventListener('click', () => setRate(player.rate + 0.1));
-  slider.addEventListener('input', () => setRate(+slider.value));
 
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable="true"], dialog') && e.key !== 'Escape') return;
@@ -45,11 +42,13 @@ export function initControls(player) {
     else if (e.key === 'ArrowDown') { e.preventDefault(); setRate(player.rate - 0.1); }
   });
 
-  return {
+  const api = {
+    onRate: null,
     setPlaying(on) {
       play.classList.toggle('on', on);
       play.setAttribute('aria-label', on ? 'השהה' : 'הקרא');
       play.title = on ? 'השהה' : 'הקרא';
     },
   };
+  return api;
 }

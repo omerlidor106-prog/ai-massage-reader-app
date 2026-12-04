@@ -99,6 +99,26 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
   await page.waitForTimeout(300);
   assert.equal((await page.$$('.hist-item')).length, 0, 'it can be deleted from inside the app');
 
+  // Language switch inside a sentence: the part before the switch ends with an invisible comma.
+  await page.click('#sheetClose');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { window.__spoken = []; });
+  const paste = (t) => page.evaluate((t) => {
+    const dt = new DataTransfer(); dt.setData('text/plain', t);
+    document.getElementById('pasteZone') && document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, t);
+  await paste('השתמשנו בשפה Python כדי לחשב');
+  await page.waitForTimeout(1500);
+  const spoken = await page.evaluate(() => window.__spoken.map((s) => s.text));
+  assert.ok(spoken.includes('השתמשנו בשפה,') && spoken.includes('Python,'), 'a comma is added where the voice changes: ' + JSON.stringify(spoken));
+  assert.equal(await page.evaluate(() => document.getElementById('doc').textContent.includes(',')), false, 'the comma is not shown on screen');
+
+  // Progress bar: reaches the end, and dragging it jumps to that place.
+  assert.equal(await page.textContent('#progPct'), '100%', 'progress reaches 100% at the end');
+  await page.$eval('#prog', (el) => { el.value = 0; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); });
+  await page.waitForTimeout(200);
+  assert.equal(await page.textContent('#progPct'), '0%', 'dragging the bar moves the reading position');
+
   assert.deepEqual(errors, [], 'no script errors');
   console.log('browser smoke test: all checks passed');
   await browser.close();

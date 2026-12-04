@@ -45,6 +45,11 @@ export function buildParts(tokens, sent, fromTi, opts) {
       for (const seg of speakLatex(t.tex, ml)) add(seg.lang, seg.text, i);
     }
   }
+  // Where the language (and so the voice) changes mid-sentence, end the part with a comma.
+  // It is never shown on screen; it only makes the voice leave a natural gap between words.
+  for (let k = 0; k < parts.length - 1; k++) {
+    if (!/[.,;:!?]$/.test(parts[k].text)) parts[k].text += ',';
+  }
   return parts;
 }
 

@@ -25,7 +25,8 @@ The owner is not a programmer: explain changes in plain language, without jargon
 - `js/reader/` — drawing the document and its tokens (`render.js`), sentences, highlighting/scroll.
 - `js/speech/` — voices, spoken parts per language (`utterances.js`), playback engine (`player.js`).
 - `js/store/` — settings (localStorage) and history (IndexedDB), on the device only.
-- `js/ui/` — controls bar, panels (history, settings), dialog/toast.
+- `js/ui/` — controls bar (speed − / +), progress bar with time left (`progress.js`), panels (history, settings), dialog/toast.
+- Voice changes mid-sentence get an invisible comma in the spoken text (`utterances.js`) so the voices do not run together.
 - `tools/clipboard-test.html` — diagnostic page showing what a chat app's Copy puts on the clipboard.
 
 ## Facts learned

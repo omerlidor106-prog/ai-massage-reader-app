@@ -144,7 +144,9 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .ctl.small { width: 44px; height: 44px; font-size: 24px; }
 .speed { display: flex; align-items: center; gap: 6px; margin-inline-start: 14px; }
 .speed output { min-width: 3.6em; text-align: center; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
-#rate { display: block; width: 100%; max-width: 760px; margin: 10px auto 0; accent-color: var(--acc); height: 28px; }
+.prog { max-width: 760px; margin: 8px auto 0; }
+#prog { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--acc); cursor: pointer; }
+.prog-meta { display: flex; justify-content: space-between; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; margin-top: -2px; }
 @media (max-width: 420px) {
   .ctl { width: 46px; height: 46px; }
   .ctl.play { width: 58px; height: 58px; }

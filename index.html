@@ -68,7 +68,10 @@
       <button class="ctl small" id="faster" aria-label="מהר יותר" title="מהר יותר">+</button>
     </div>
   </div>
-  <input type="range" id="rate" min="0.5" max="3" step="0.05" value="1" aria-label="מהירות הקראה" dir="ltr">
+  <div class="prog">
+    <input type="range" id="prog" min="0" max="1000" step="1" value="0" aria-label="התקדמות בטקסט">
+    <div class="prog-meta"><span id="progPct">0%</span><span id="progLeft"></span></div>
+  </div>
 </footer>
 
 <div class="sheet" id="sheet" hidden>
