@@ -25,10 +25,11 @@ The owner is not a programmer: explain changes in plain language, without jargon
   (`import.js`), HTML → document (`html-to-doc.js`), Markdown → document (`markdown-to-doc.js`),
   finding formulas in plain text (`inline-math.js`).
 - `js/math/` — LaTeX parser and formula-to-speech in Hebrew/English; all spoken words live in
-  `speech-words.js`. Owner's rule: anything written in English letters (labels like ext/in/net
-  in W^{ext}, q_{in}, \text{...}) is said as written, in English (`LABELS` only tells such a
-  label from multiplied letters); math symbols (sum, fraction, power...) and units are said in
-  the formula's language. Voice changes inside one formula get no added pause (`tight` parts).
+  `speech-words.js`. Owner's rules: English text is never translated. Short labels (ext/in/net in W^{ext}, q_{in})
+  are said as the English word but in the formula's own voice, from `LABELS` (spelled for
+  the Hebrew voice): switching voices for one short word sounded robotic with a long gap
+  (owner listened and rejected it). Longer \text{...} words go to the English voice, with no
+  added pause inside the formula (`tight` parts). Math symbols and units: the formula's language.
 - `js/reader/` — drawing the document and its tokens (`render.js`), sentences, highlighting/scroll.
 - `js/speech/` — voices, spoken parts per language (`utterances.js`), playback engine (`player.js`),
   background playback + media notification/lock-screen buttons (`background.js`: a looping

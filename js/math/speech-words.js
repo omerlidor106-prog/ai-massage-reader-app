@@ -96,10 +96,15 @@ export const UNIT_PREFIX = {
   k: ['קילו', 'kilo'], M: ['מגה', 'mega'], G: ['גיגה', 'giga'], p: ['פיקו', 'pico'],
 };
 
-// Short words written as labels under or above a letter, as in W^{ext}, F_{net}, v_{max}.
-// Written in English, so they are said in English, as written (not translated).
-// The list tells a label like {ext} apart from letters multiplied together, like {ab}.
-export const LABELS = new Set([
-  'ext', 'int', 'el', 'net', 'max', 'min', 'tot', 'total', 'avg', 'av', 'in', 'out', 'kin', 'pot',
-  'eq', 'eff', 'app', 'grav', 'fr', 'fric', 'sp', 'spring', 'cm', 'rel', 'th', 'mech', 'nc', 'ind',
-]);
+// Short English labels under or above a letter, as in W^{ext}, F_{net}, q_{in}.
+// Said as the English word (never translated), but in the formula's own voice: switching
+// voices for one short word leaves a long gap and comes out robotic.
+// The value is how the Hebrew voice should say it; null = say its letters (A B ...).
+// The list also tells such a label apart from letters multiplied together, like {ab}.
+export const LABELS = {
+  ext: 'אֶקְסְט', int: 'אִינְט', el: 'אֶל', net: 'נֶט', max: 'מַקְס', min: 'מִין',
+  tot: 'טוֹט', total: 'טוֹטָל', avg: 'אֶבְרִיג', av: null, in: 'אִין', out: 'אָאוּט',
+  kin: 'קִין', pot: 'פּוֹט', eq: null, eff: null, app: null, grav: 'גְרַאב', fr: null,
+  fric: 'פְרִיק', sp: null, spring: 'סְפְּרִינְג', cm: null, rel: 'רֶל', th: null,
+  mech: 'מֶק', nc: null, ind: 'אִינְד',
+};

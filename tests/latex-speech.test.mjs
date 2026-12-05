@@ -26,13 +26,15 @@ test('limit', () => {
 test('broken input never throws', () => {
   for (const s of ['\\frac{', '}}}', '\\left(', '^_^', '\\begin{cases} x & y \\\\ z']) assert.equal(typeof say(s, 'he'), 'string');
 });
-test('labels written in English are said as written, in English', () => {
-  assert.equal(say('W^{ext}_{BA}', 'he'), 'דַאבֶּל יוּ ext בִּי אֵיי');
+test('short English labels: the English word, in the formula\'s own voice', () => {
+  assert.equal(say('W^{ext}_{BA}', 'he'), 'דַאבֶּל יוּ אֶקְסְט בִּי אֵיי');
   assert.equal(say('W^{\\text{ext}}_{BA}', 'en'), 'W ext B ay');
-  assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף net');
-  assert.equal(say('q_{in}', 'he'), 'קְיוּ in');
+  assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף נֶט');
+  assert.equal(say('q_{in}', 'he'), 'קְיוּ אִין');
+  assert.equal(say('U_{\\text{AB}}', 'he'), 'יוּ אֵיי בִּי');
   assert.equal(say('e^{ix}', 'en'), 'e to the power of i x');
 });
-test('labels switch to the English voice and back', () => {
-  assert.deepEqual(speakLatex('W^{ext}_{BA}', 'he').map((s) => s.lang), ['he', 'en', 'he']);
+test('a short label does not switch voices', () => {
+  assert.deepEqual(speakLatex('W^{ext}_{BA}', 'he').map((s) => s.lang), ['he']);
+  assert.deepEqual(speakLatex('E_{\\text{photon}}', 'he').map((s) => s.lang), ['he', 'en']);
 });
