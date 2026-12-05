@@ -20,6 +20,7 @@ LAYOUT: a thin top bar, one readable column (max 760px), playback buttons tucked
   --hl-w-ink: #16181d;
   --mark: light-dark(#e8ac00, #ffd23f);
   --mark-edge: light-dark(#b98900, #8a6a00);
+  --back-bg: light-dark(#e0bd52, #b8962f); /* a muted marker yellow: noticeable, not glaring */
   --view: color-mix(in srgb, var(--acc) 55%, transparent);
   --danger: light-dark(#b3261e, #ff7b72);
   --top-h: 48px;
@@ -213,9 +214,9 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 /* back to where the reading is, when the person has scrolled away from it */
 .back-to-reading {
   position: fixed; inset-inline-end: 16px; bottom: calc(44px + var(--safe-b)); z-index: 30;
-  display: flex; align-items: center; gap: 6px; padding: 10px 16px 10px 14px; border: 2px solid var(--mark-edge); border-radius: 999px;
-  background: var(--hl-w); color: var(--hl-w-ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+  display: flex; align-items: center; gap: 6px; padding: 10px 16px 10px 14px; border: 1px solid var(--mark-edge); border-radius: 999px;
+  background: var(--back-bg); color: var(--hl-w-ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .14);
 }
 .back-to-reading[hidden] { display: none; }
 .back-to-reading svg { width: 18px; height: 18px; fill: currentColor; }
