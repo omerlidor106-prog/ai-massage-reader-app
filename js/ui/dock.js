@@ -5,6 +5,9 @@
 // Open:  tap the handle, swipe up on it, or rest the mouse on it.
 // Close: swipe down on the buttons, tap the grip at their top, tap the text,
 //        move the mouse away, or leave them alone for a few seconds while reading.
+// Pin:   the pin button keeps them open until it is tapped again (remembered).
+
+import { settings } from '../store/settings.js';
 
 const $ = (id) => document.getElementById(id);
 const IDLE_MS = 5000;
@@ -19,6 +22,18 @@ export function initDock({ isPlaying }) {
   let hovering = false;
 
   const isOpen = () => box.classList.contains('open');
+  const pinned = () => !!settings.get('dockPinned');
+  const pinBtn = $('dockPin');
+  const showPin = () => {
+    box.classList.toggle('pinned', pinned());
+    pinBtn.setAttribute('aria-pressed', String(pinned()));
+  };
+  showPin();
+  pinBtn.addEventListener('click', () => {
+    settings.set('dockPinned', !pinned());
+    showPin();
+    if (pinned()) open(); else armIdle();
+  });
 
   function open() {
     clearTimeout(leaveTimer);
@@ -30,10 +45,11 @@ export function initDock({ isPlaying }) {
     armIdle();
   }
 
-  function close() {
+  /** Tuck away, unless pinned (force: also when pinned, e.g. leaving the message). */
+  function close(force = false) {
     clearTimeout(idleTimer);
     clearTimeout(leaveTimer);
-    if (!isOpen()) return;
+    if (!isOpen() || (pinned() && !force)) return;
     box.classList.remove('open');
     document.body.classList.remove('dock-open');
     handle.setAttribute('aria-expanded', 'false');
@@ -44,6 +60,7 @@ export function initDock({ isPlaying }) {
   // buttons stay so the play button is right there.
   function armIdle() {
     clearTimeout(idleTimer);
+    if (pinned()) return;
     idleTimer = setTimeout(() => {
       if (isPlaying() && !hovering && !panel.contains(document.activeElement)) close();
       else if (isOpen()) armIdle();
@@ -60,7 +77,7 @@ export function initDock({ isPlaying }) {
   }, { passive: true });
 
   // The open panel: any use keeps it open; swipe down or the grip closes it.
-  $('dockGrip').addEventListener('click', close);
+  $('dockGrip').addEventListener('click', () => close());
   panel.addEventListener('pointerdown', armIdle);
   panel.addEventListener('input', armIdle);
   panel.addEventListener('focusin', open);
@@ -73,7 +90,7 @@ export function initDock({ isPlaying }) {
     if (e.pointerType !== 'mouse') return;
     hovering = false;
     clearTimeout(leaveTimer);
-    leaveTimer = setTimeout(close, LEAVE_MS);
+    leaveTimer = setTimeout(() => close(), LEAVE_MS);
   });
   let py0 = null;
   panel.addEventListener('touchstart', (e) => {
@@ -87,6 +104,7 @@ export function initDock({ isPlaying }) {
     open,
     close,
     isOpen,
+    pinned,
     /** How much of the bottom of the screen it covers right now. */
     height: () => (box.hidden ? 0 : (isOpen() ? panel : handle).getBoundingClientRect().height),
   };

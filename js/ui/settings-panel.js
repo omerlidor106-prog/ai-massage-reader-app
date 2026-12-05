@@ -6,6 +6,7 @@ import { voicesFor, pickVoice } from '../speech/voices.js';
 import { openSheet, el } from './sheet.js';
 import { t } from '../i18n/i18n.js';
 import { isNative, nativeVersion, APK_URL } from '../android/bridge.js';
+import { MIN_SIZE, MAX_SIZE } from './text-size.js';
 
 /**
  * @param {object} o
@@ -40,7 +41,7 @@ export function openSettings(o) {
     return el('div', { class: 'field' }, el('span', { class: 'label', text: label }), el('div', { class: 'row' }, sel, test));
   };
 
-  const size = el('input', { type: 'range', min: 15, max: 28, step: 1, value: s.fontSize, 'aria-label': t('fontSize'),
+  const size = el('input', { type: 'range', min: MIN_SIZE, max: MAX_SIZE, step: 1, value: s.fontSize, 'aria-label': t('fontSize'),
     oninput: (e) => settings.set('fontSize', +e.target.value) });
 
   // Changing the app language redraws this panel in the new language.

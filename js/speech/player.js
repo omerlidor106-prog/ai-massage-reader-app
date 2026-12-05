@@ -8,6 +8,9 @@ import { tokenAt } from './utterances.js';
 
 const synth = globalThis.speechSynthesis;
 
+/** Pause (ms) when the voice switches language mid-sentence; shorter at higher speeds. */
+export const langGap = (rate) => Math.max(80, Math.round(220 / rate));
+
 export class Player {
   /**
    * @param {object} o
@@ -136,7 +139,10 @@ export class Player {
       if (done || gen !== this.gen) return;
       done = true;
       clearTimeout(this.watchdog);
-      this._part(parts, k + 1, si, gen);
+      // A short breath before the other language's voice starts, so the switch isn't rushed.
+      const next = parts[k + 1];
+      if (next && next.lang !== p.lang) setTimeout(() => this._part(parts, k + 1, si, gen), langGap(this.rate));
+      else this._part(parts, k + 1, si, gen);
     };
     u.onboundary = (e) => {
       if (gen !== this.gen || (e.name && e.name !== 'word')) return;

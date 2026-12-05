@@ -24,6 +24,7 @@ import { openSettings } from './ui/settings-panel.js';
 import { toast } from './ui/dialog.js';
 import { initDock } from './ui/dock.js';
 import { applyTheme } from './ui/theme.js';
+import { initTextSize, applyFontSize } from './ui/text-size.js';
 import { t, applyLanguage } from './i18n/i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +106,7 @@ function showDoc(result, rec) {
   $('doc').hidden = false;
   $('controls').hidden = false;
   document.body.classList.add('has-doc');
+  if (dock.pinned()) dock.open();
   media.setTitle((rec && rec.title) || result.title, t('appName'));
   call('setTitle', (rec && rec.title) || result.title || '');
   if (!tokens.length) { toast(t('toastNoText')); return; }
@@ -147,7 +149,7 @@ function goHome() {
   state.docId = null;
   $('doc').hidden = true;
   $('doc').textContent = '';
-  dock.close();
+  dock.close(true);
   $('controls').hidden = true;
   $('empty').hidden = false;
   document.body.classList.remove('has-doc');
@@ -197,8 +199,6 @@ function testVoice(lang) {
 
 // ---- start ------------------------------------------------------------
 
-function applyFontSize() { document.documentElement.style.setProperty('--fs', settings.get('fontSize') + 'px'); }
-
 /** Jump to a word and give it the bright "start here" mark. */
 function startFrom(ti, autoplay) {
   player.seek(ti, autoplay);
@@ -227,7 +227,7 @@ function init() {
     onShare: (text) => handleContent({ html: '', text }),
     onBack: () => { if (isSheetOpen()) { closeSheet(); return true; } return false; },
   });
-  applyFontSize();
+  initTextSize();
 
   settings.onChange((k) => {
     if (k === 'fontSize') applyFontSize();

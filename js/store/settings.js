@@ -12,6 +12,7 @@ export const DEFAULTS = {
   autoPlay: true,
   theme: 'auto', // 'auto' | 'light' | 'dark'
   uiLang: 'he', // 'he' | 'en'
+  dockPinned: false,
 };
 
 let state = { ...DEFAULTS };

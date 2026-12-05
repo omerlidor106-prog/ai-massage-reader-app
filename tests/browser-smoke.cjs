@@ -20,7 +20,7 @@ const fake = {
   speaking: false, paused: false, _q: [], _cur: null,
   getVoices() { return [{ name: 'Hebrew', lang: 'he-IL', voiceURI: 'he1', localService: true, default: true }, { name: 'English', lang: 'en-US', voiceURI: 'en1', localService: true }]; },
   addEventListener() {}, removeEventListener() {},
-  speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate }); this._q.push(u); this._run(); },
+  speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate, t: performance.now() }); this._q.push(u); this._run(); },
   _run() {
     if (this._cur || !this._q.length) return;
     const u = this._q.shift(); this._cur = u; this.speaking = true;
@@ -28,7 +28,7 @@ const fake = {
     const step = () => {
       if (this._cur !== u) return;
       if (i < words.length) { u.onboundary && u.onboundary({ name: 'word', charIndex: words[i].index }); i++; this._t = setTimeout(step, 120); }
-      else { this._cur = null; this.speaking = false; u.onend && u.onend({}); this._run(); }
+      else { (window.__ends = window.__ends || []).push({ text: u.text, t: performance.now() }); this._cur = null; this.speaking = false; u.onend && u.onend({}); this._run(); }
     };
     step();
   },
@@ -132,12 +132,43 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
   const spoken = await page.evaluate(() => window.__spoken.map((s) => s.text));
   assert.ok(spoken.includes('השתמשנו בשפה,') && spoken.includes('Python,'), 'a comma is added where the voice changes: ' + JSON.stringify(spoken));
   assert.equal(await page.evaluate(() => document.getElementById('doc').textContent.includes(',')), false, 'the comma is not shown on screen');
+  const gap = await page.evaluate(() => {
+    const end = window.__ends.find((e) => e.text === 'השתמשנו בשפה,');
+    const next = window.__spoken.find((e) => e.text === 'Python,');
+    return next.t - end.t;
+  });
+  assert.ok(gap >= 150, 'a short pause before the other language starts: ' + Math.round(gap) + 'ms');
 
   // Progress bar: reaches the end, and dragging it jumps to that place.
   assert.equal(await page.textContent('#progPct'), '100%', 'progress reaches 100% at the end');
   await page.$eval('#prog', (el) => { el.value = 0; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); });
   await page.waitForTimeout(200);
   assert.equal(await page.textContent('#progPct'), '0%', 'dragging the bar moves the reading position');
+
+  // Pin: the buttons stay open even when the text is tapped.
+  await openDock();
+  await page.click('#dockPin');
+  await page.click('#doc .w');
+  await page.waitForTimeout(300);
+  assert.ok(await page.$('#controls.open.pinned'), 'a pinned bar stays open');
+  await page.click('#dockPin');
+  await page.click('#doc .w');
+  await page.waitForTimeout(300);
+  assert.equal(await page.$('#controls.open'), null, 'unpinned, it tucks away again');
+
+  // Text size: Ctrl + wheel, and a two-finger pinch.
+  const fsNow = () => page.evaluate(() => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fs'), 10));
+  const size0 = await fsNow();
+  await page.evaluate(() => dispatchEvent(new WheelEvent('wheel', { deltaY: -180, ctrlKey: true, clientY: 300, cancelable: true })));
+  assert.equal(await fsNow(), size0 + 3, 'Ctrl + wheel makes the text bigger');
+  await page.evaluate(() => {
+    const t = (id, x) => new Touch({ identifier: id, target: document.body, clientX: x, clientY: 300 });
+    const fire = (type, a, b) => document.body.dispatchEvent(new TouchEvent(type, { touches: [a, b], bubbles: true, cancelable: true }));
+    fire('touchstart', t(1, 100), t(2, 200));
+    fire('touchmove', t(1, 120), t(2, 170)); // fingers move together: 100px → 50px
+    document.body.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true }));
+  });
+  assert.equal(await fsNow(), Math.max(14, Math.round((size0 + 3) / 2)), 'pinching fingers together makes the text smaller');
 
   // Settings: English interface and dark look.
   await page.click('#btnSettings');

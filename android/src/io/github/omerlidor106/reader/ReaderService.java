@@ -78,6 +78,7 @@ public class ReaderService extends Service {
     private int cur = -1;       // the part being spoken
     private int word = 0;       // where in that part the last reported word starts
     private int enqueuedTo = -1;
+    private int runStart = 0;   // first part of the current run (no pause before it)
     private String lastVoice = null;
     private float rate = 1f;
     private boolean playing = false;
@@ -279,6 +280,7 @@ public class ReaderService extends Service {
         cur = idx;
         word = off;
         enqueuedTo = idx - 1;
+        runStart = idx;
         finished = false;
         setPlaying(true);
         speakPart(idx, off);
@@ -301,6 +303,10 @@ public class ReaderService extends Service {
             lastVoice = key;
         }
         tts.setSpeechRate(rate);
+        // A short breath before the other language's voice starts (same as js/speech/player.js).
+        if (k > runStart && !queue.get(k - 1).lang.equals(p.lang)) {
+            tts.playSilentUtterance(Math.max(80, Math.round(220 / rate)), TextToSpeech.QUEUE_ADD, "gap");
+        }
         tts.speak(p.text.substring(off), TextToSpeech.QUEUE_ADD, null, gen + "/" + k + "/" + off);
         enqueuedTo = k;
     }

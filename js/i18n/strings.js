@@ -34,6 +34,7 @@ export const STRINGS = {
     progress: 'התקדמות בטקסט',
     showControls: 'הצג את כפתורי ההקראה',
     hideControls: 'הסתר את כפתורי ההקראה',
+    pin: 'נעיצת כפתורי ההקראה (שיישארו פתוחים)',
     lessThanMinute: 'פחות מדקה',
     oneMinuteLeft: 'נותרה כדקה',
     minutesLeft: (n) => `נותרו כ־${n} דקות`,
@@ -84,7 +85,7 @@ export const STRINGS = {
     autoScroll: 'גלילה אוטומטית אחרי ההקראה',
     autoPlay: 'להתחיל להקריא מיד אחרי הדבקה',
     keysTitle: 'קיצורי מקלדת (במחשב)',
-    keys: ['מקש הרווח: הפעלה והשהיה', 'חץ שמאלה: המשפט הבא', 'חץ ימינה: המשפט הקודם', 'חץ למעלה או למטה: מהירות', 'צירוף המקשים Ctrl+V: הדבקת הודעה חדשה'],
+    keys: ['מקש הרווח: הפעלה והשהיה', 'חץ שמאלה: המשפט הבא', 'חץ ימינה: המשפט הקודם', 'חץ למעלה או למטה: מהירות', 'צירוף המקשים Ctrl וגלגלת העכבר: גודל הטקסט', 'צירוף המקשים Ctrl+V: הדבקת הודעה חדשה'],
     dateLocale: 'he-IL',
   },
   en: {
@@ -118,6 +119,7 @@ export const STRINGS = {
     progress: 'Progress through the text',
     showControls: 'Show the reading controls',
     hideControls: 'Hide the reading controls',
+    pin: 'Pin the reading controls (keep them open)',
     lessThanMinute: 'Less than a minute',
     oneMinuteLeft: 'About a minute left',
     minutesLeft: (n) => `About ${n} minutes left`,
@@ -168,7 +170,7 @@ export const STRINGS = {
     autoScroll: 'Scroll along with the reading',
     autoPlay: 'Start reading right after pasting',
     keysTitle: 'Keyboard shortcuts (computer)',
-    keys: ['Space: play and pause', 'Right arrow: next sentence', 'Left arrow: previous sentence', 'Up or down arrow: speed', 'Ctrl+V: paste a new message'],
+    keys: ['Space: play and pause', 'Right arrow: next sentence', 'Left arrow: previous sentence', 'Up or down arrow: speed', 'Ctrl + mouse wheel: text size', 'Ctrl+V: paste a new message'],
     dateLocale: 'en-GB',
   },
 };

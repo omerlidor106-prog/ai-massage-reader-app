@@ -26,7 +26,7 @@ LAYOUT: a thin top bar, one readable column (max 760px), playback buttons tucked
 :root[data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; } /* pinch changes text size instead (text-size.js) */
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.55 system-ui, "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
@@ -163,7 +163,16 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
   transform: translateY(105%); visibility: hidden; transition: transform .22s ease-out, visibility 0s linear .22s;
 }
 .controls.open .dock-panel { transform: none; visibility: visible; transition: transform .22s ease-out; }
+.dock-top { position: relative; max-width: 760px; margin: 0 auto; }
 .dock-grip { display: block; position: relative; width: 100%; height: 22px; border: 0; padding: 0; background: none; }
+.controls.pinned .dock-grip { visibility: hidden; }
+.dock-pin {
+  position: absolute; inset-inline-end: 0; top: 4px; z-index: 1; width: 34px; height: 34px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--mute);
+}
+.dock-pin svg { width: 19px; height: 19px; transform: rotate(35deg); transition: transform .15s; }
+.controls.pinned .dock-pin { color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.controls.pinned .dock-pin svg { transform: none; }
 .dock-grip::before { top: 8px; }
 .bar { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .ctl {

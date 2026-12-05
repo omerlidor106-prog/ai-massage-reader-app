@@ -14,7 +14,7 @@ public final class Bridge {
      * the page starts needing something new from this side: the page then asks the person
      * to install the new file. The build script uses it as the Android version number.
      */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     private final MainActivity app;
     private final Handler main = new Handler(Looper.getMainLooper());

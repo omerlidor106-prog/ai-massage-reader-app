@@ -31,12 +31,14 @@ The owner is not a programmer: explain changes in plain language, without jargon
 - `js/store/` — settings (localStorage) and history (IndexedDB), on the device only.
 - `js/ui/` — controls (speed − / +), the tucked-away bottom dock with its handle (`dock.js`:
   tap/swipe-up/hover opens it; swipe-down, tapping the text, mouse leaving or 5 s idle while
-  reading closes it), progress bar with time left (`progress.js`), light/dark (`theme.js`),
+  reading closes it; the pin keeps it open), progress bar with time left (`progress.js`),
+  light/dark (`theme.js`), text size by slider / pinch / Ctrl+wheel (`text-size.js`),
   panels (history, settings), dialog/toast.
 - `js/i18n/` — every interface text in Hebrew and English (`strings.js`), `t(key)` and
   `applyLanguage()` (`i18n.js`). Static page text is marked with `data-i18n*` in `index.html`.
   Never hard-code interface text in other files.
-- Voice changes mid-sentence get an invisible comma in the spoken text (`utterances.js`) so the voices do not run together.
+- Voice changes mid-sentence get an invisible comma in the spoken text (`utterances.js`) plus a
+  short pause before the other voice starts (`langGap` in `player.js`; the same in `ReaderService`).
 - `tools/clipboard-test.html` — diagnostic page showing what a chat app's Copy puts on the clipboard.
 
 ## Facts learned
