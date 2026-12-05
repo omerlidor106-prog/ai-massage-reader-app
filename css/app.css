@@ -15,7 +15,7 @@ LAYOUT: a thin top bar, one readable column (max 760px), playback buttons tucked
   --card: light-dark(#f4f6f8, #1c2027);
   --acc: light-dark(#1d3fb8, #7ea2ff);
   --acc-ink: light-dark(#ffffff, #0d1220);
-  --hl-s: light-dark(#fff4b3, rgba(255, 214, 0, .17));
+  --hl-s: light-dark(#fff4b3, rgba(255, 214, 0, .2));
   --hl-w: light-dark(#ffd23f, #ffd23f);
   --hl-w-ink: #16181d;
   --danger: light-dark(#b3261e, #ff7b72);
@@ -130,6 +130,12 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 ::highlight(picked) { background-color: #ffd23f; color: #16181d; } /* the word you tapped */
 :root[data-theme=dark] ::highlight(reading) { background-color: rgba(255, 214, 0, .2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) ::highlight(reading) { background-color: rgba(255, 214, 0, .2); } }
+/* A formula is many small pieces at different heights, so the stroke would come out in
+   patches over it. Instead the formula's whole box gets the marker colour. */
+:root .doc .m::highlight(reading), :root .doc .m *::highlight(reading),
+:root .doc .m::highlight(picked), :root .doc .m *::highlight(picked) { background-color: transparent; color: inherit; }
+:root.hl-api .doc .m.cs { background: var(--hl-s); }
+:root.hl-api .doc .m.cw { background: var(--hl-w); color: var(--hl-w-ink); }
 /* Fallback for browsers without that feature: mark word by word. */
 :root:not(.hl-api) .doc :is(.w, .m).cs { background: var(--hl-s); box-shadow: .18em 0 0 var(--hl-s), -.18em 0 0 var(--hl-s); }
 :root:not(.hl-api) .doc .w.cw { background: var(--hl-w); color: var(--hl-w-ink); box-shadow: .18em 0 0 var(--hl-w), -.18em 0 0 var(--hl-w); }
