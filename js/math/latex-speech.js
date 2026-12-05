@@ -3,7 +3,7 @@
 // can still contain an English label (and the other way round), each needing its own voice.
 
 import { parseLatex } from './latex-parser.js';
-import { WORDS, HE_LETTERS, EN_LETTERS, GREEK, FUNCS, SYMBOLS, UNITS, UNIT_PREFIX } from './speech-words.js';
+import { WORDS, HE_LETTERS, EN_LETTERS, GREEK, FUNCS, SYMBOLS, UNITS, UNIT_PREFIX, LABELS } from './speech-words.js';
 
 const cache = new Map();
 
@@ -217,6 +217,30 @@ function isLabel(node) {
   return false;
 }
 
+/** The letters of a short label (W^{ext}, F_{\\text{net}}), or null when the node is not one. */
+function labelLetters(node) {
+  if (node && node.type === 'group' && node.items.length === 1) node = node.items[0];
+  if (!node) return null;
+  if (node.type === 'text') return /^[A-Za-z]{2,}$/.test(node.v.trim()) ? { v: node.v.trim(), text: true } : null;
+  if (node.type === 'group' && node.items.length > 1 && node.items.every((x) => x.type === 'var' && /^[A-Za-z]$/.test(x.v))) {
+    return { v: node.items.map((x) => x.v).join(''), text: false };
+  }
+  return null;
+}
+
+/**
+ * Says a label in the formula's own voice: a known word (ext → "חיצוני"), or, for a short
+ * unknown written label, its letters. Returns false when the node should be read as usual.
+ */
+function speakLabel(node, out) {
+  const l = labelLetters(node);
+  if (!l) return false;
+  const known = LABELS[l.v] || LABELS[l.v.toLowerCase()];
+  if (known) { out.w(known[out.li]); return true; }
+  if (l.text && l.v.length <= 3) { for (const c of l.v) letter(c, out); return true; }
+  return false;
+}
+
 function speakNode(n, out) {
   const W = out.W;
   switch (n.type) {
@@ -293,8 +317,10 @@ function speakScripts(n, out) {
     return;
   }
   speakNode(base, out);
-  if (n.sub) speakNode(n.sub, out);
-  if (!n.sup) return;
+  // A word label above (W^{ext}) is said right after the letter, before what is below it.
+  const supSaid = !!n.sup && speakLabel(n.sup, out);
+  if (n.sub && !speakLabel(n.sub, out)) speakNode(n.sub, out);
+  if (!n.sup || supSaid) return;
   const sup = n.sup.type === 'group' && n.sup.items.length === 1 ? n.sup.items[0] : n.sup;
   if (sup.type === 'prime') out.w(W.prime);
   else if (sup.type === 'num' && sup.v === '2') out.w(W.squared);

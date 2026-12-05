@@ -26,3 +26,9 @@ test('limit', () => {
 test('broken input never throws', () => {
   for (const s of ['\\frac{', '}}}', '\\left(', '^_^', '\\begin{cases} x & y \\\\ z']) assert.equal(typeof say(s, 'he'), 'string');
 });
+test('word labels above and below a letter are read as words, in the same voice', () => {
+  assert.equal(say('W^{ext}_{BA}', 'he'), 'דַאבֶּל יוּ חיצוני בִּי אֵיי');
+  assert.equal(say('W^{\\text{ext}}_{BA}', 'en'), 'W external B ay');
+  assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף נטו');
+  assert.equal(say('e^{ix}', 'en'), 'e to the power of i x');
+});

@@ -63,6 +63,17 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
   }, html);
   await page.waitForTimeout(800);
 
+  // Pasting shows the message and the buttons, but waits for ▶ before reading.
+  const waiting = await page.evaluate(() => ({
+    spoken: window.__spoken.length,
+    dockOpen: document.getElementById('controls').classList.contains('open'),
+  }));
+  assert.equal(waiting.spoken, 0, 'reading does not start by itself after pasting');
+  assert.equal(waiting.dockOpen, true, 'the playback buttons are open, ready for ▶');
+  await page.tap('#btnPlay');
+  await page.tap('#dockGrip');
+  await page.waitForTimeout(800);
+
   const info = await page.evaluate(() => ({
     display: document.querySelectorAll('#doc .mb').length,
     inline: document.querySelectorAll('#doc .m:not(.d)').length,
@@ -128,6 +139,8 @@ Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: tr
     document.getElementById('pasteZone') && document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, t);
   await paste('השתמשנו בשפה Python כדי לחשב');
+  await page.waitForTimeout(300);
+  await page.click('#btnPlay');
   await page.waitForTimeout(1500);
   const spoken = await page.evaluate(() => window.__spoken.map((s) => s.text));
   assert.ok(spoken.includes('השתמשנו בשפה,') && spoken.includes('Python,'), 'a comma is added where the voice changes: ' + JSON.stringify(spoken));

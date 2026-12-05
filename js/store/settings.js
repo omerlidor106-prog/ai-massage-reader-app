@@ -9,7 +9,7 @@ export const DEFAULTS = {
   voiceEn: '',
   fontSize: 19,
   autoScroll: true,
-  autoPlay: true,
+  autoStart: false,
   theme: 'auto', // 'auto' | 'light' | 'dark'
   uiLang: 'he', // 'he' | 'en'
   dockPinned: false,

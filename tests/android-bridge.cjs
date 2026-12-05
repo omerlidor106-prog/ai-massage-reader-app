@@ -76,9 +76,12 @@ window.AndroidReader = {
   assert.equal((await calls(page, 'stop')).length, 1, 'a fresh page clears anything the app was still reading');
   assert.ok((await calls(page, 'setBars')).length >= 1, 'the phone bars follow the light/dark look');
 
-  // Paste button reads the clipboard through the app, and reading starts in the app.
+  // Paste button reads the clipboard through the app; ▶ starts reading in the app.
   await page.click('#btnPaste');
   await page.waitForTimeout(700);
+  assert.equal((await calls(page, 'speak')).length, 0, 'pasting alone does not start reading');
+  await page.click('#btnPlay');
+  await page.waitForTimeout(500);
   const first = (await calls(page, 'speak'))[0];
   assert.ok(first, 'the page hands the message to the app to read');
   assert.equal(await page.$$eval('#doc .mb', (l) => l.length), 4, 'formulas from the clipboard are shown');

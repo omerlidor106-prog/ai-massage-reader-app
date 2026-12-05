@@ -95,3 +95,17 @@ export const UNIT_PREFIX = {
   n: ['ננו', 'nano'], μ: ['מיקרו', 'micro'], u: ['מיקרו', 'micro'], m: ['מילי', 'milli'], c: ['סנטי', 'centi'],
   k: ['קילו', 'kilo'], M: ['מגה', 'mega'], G: ['גיגה', 'giga'], p: ['פיקו', 'pico'],
 };
+
+// Short words written as labels under or above a letter, as in W^{ext}, F_{net}, v_{max}.
+// Read as a word in the formula's own language, so the voice does not switch mid-formula.
+export const LABELS = {
+  ext: ['חיצוני', 'external'], int: ['פנימי', 'internal'], el: ['חשמלי', 'electric'],
+  net: ['נטו', 'net'], max: ['מקסימום', 'max'], min: ['מינימום', 'min'],
+  tot: ['כולל', 'total'], total: ['כולל', 'total'], avg: ['ממוצע', 'average'], av: ['ממוצע', 'average'],
+  in: ['נכנס', 'in'], out: ['יוצא', 'out'], kin: ['קינטי', 'kinetic'], pot: ['פוטנציאלי', 'potential'],
+  eq: ['שקול', 'equivalent'], eff: ['אפקטיבי', 'effective'], app: ['מופעל', 'applied'],
+  grav: ['כבידה', 'gravity'], fr: ['חיכוך', 'friction'], fric: ['חיכוך', 'friction'],
+  sp: ['קפיץ', 'spring'], spring: ['קפיץ', 'spring'], cm: ['מרכז מסה', 'center of mass'],
+  rel: ['יחסי', 'relative'], th: ['תרמי', 'thermal'], mech: ['מכני', 'mechanical'],
+  nc: ['לא משמרי', 'non-conservative'], ind: ['מושרה', 'induced'],
+};

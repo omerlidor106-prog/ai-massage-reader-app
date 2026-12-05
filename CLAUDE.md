@@ -23,7 +23,8 @@ The owner is not a programmer: explain changes in plain language, without jargon
   (`import.js`), HTML → document (`html-to-doc.js`), Markdown → document (`markdown-to-doc.js`),
   finding formulas in plain text (`inline-math.js`).
 - `js/math/` — LaTeX parser and formula-to-speech in Hebrew/English; all spoken words live in
-  `speech-words.js`.
+  `speech-words.js` (including `LABELS`: short labels like ext/net/max in W^{ext}, F_{net},
+  read as words in the formula's own voice).
 - `js/reader/` — drawing the document and its tokens (`render.js`), sentences, highlighting/scroll.
 - `js/speech/` — voices, spoken parts per language (`utterances.js`), playback engine (`player.js`),
   background playback + media notification/lock-screen buttons (`background.js`: a looping

@@ -133,7 +133,7 @@ async function handleContent(c) {
   try { rec = await history.add({ title: result.title, html: c.html, raw: c.text, text: result.text }); } catch (e) { /* history unavailable */ }
   if (rec) { rec.pos = 0; history.update(rec.id, { pos: 0 }); }
   showDoc(result, rec);
-  if (settings.get('autoPlay') && speechSupported() && state.tokens.length) player.play(0);
+  if (settings.get('autoStart') && speechSupported() && state.tokens.length) player.play(0);
   else if (state.tokens.length) dock.open();
 }
 
