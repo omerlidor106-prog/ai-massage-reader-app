@@ -28,8 +28,9 @@ export function initControls(player) {
   showRate(player.rate);
 
   play.addEventListener('click', () => player.toggle());
-  $('btnPrev').addEventListener('click', () => player.step(-1));
-  $('btnNext').addEventListener('click', () => player.step(1));
+  const step = (d) => { if (api.onStep) api.onStep(); player.step(d); };
+  $('btnPrev').addEventListener('click', () => step(-1));
+  $('btnNext').addEventListener('click', () => step(1));
   $('slower').addEventListener('click', () => setRate(player.rate - 0.1));
   $('faster').addEventListener('click', () => setRate(player.rate + 0.1));
 
@@ -40,14 +41,16 @@ export function initControls(player) {
     const fwd = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     const back = fwd === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === ' ' || e.key === 'k') { e.preventDefault(); player.toggle(); }
-    else if (e.key === fwd) { e.preventDefault(); player.step(1); }
-    else if (e.key === back) { e.preventDefault(); player.step(-1); }
+    else if (e.key === fwd) { e.preventDefault(); step(1); }
+    else if (e.key === back) { e.preventDefault(); step(-1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setRate(player.rate + 0.1); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); setRate(player.rate - 0.1); }
   });
 
   const api = {
     onRate: null,
+    /** Called before a jump to the previous/next sentence. */
+    onStep: null,
     setPlaying(on) {
       play.classList.toggle('on', on);
       const label = t(on ? 'pause' : 'play');

@@ -1,7 +1,7 @@
 // Offline support: keeps a copy of the app on the device so it opens without internet.
 // When you change any file, raise VERSION so devices pick up the new copy.
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'message-reader-' + VERSION;
 
 const FILES = [
@@ -44,6 +44,7 @@ const FILES = [
   'js/ui/dock.js',
   'js/ui/theme.js',
   'js/ui/text-size.js',
+  'js/ui/where.js',
   'js/i18n/i18n.js',
   'js/i18n/strings.js',
   'vendor/marked/marked.esm.js',

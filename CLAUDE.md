@@ -15,7 +15,9 @@ The owner is not a programmer: explain changes in plain language, without jargon
 - When you add, remove or rename a file the app loads, update the `FILES` list in `sw.js`
   and raise `VERSION` there (otherwise installed copies keep the old files).
 - Tests: `npm test` (formula detection, formula speech, offline file list),
-  `npm run test:browser` (full flow in a headless phone-sized browser with fake speech) and
+  `npm run test:browser` (full flow in a headless phone-sized browser with fake speech, plus
+  `tests/browser-follow.cjs` for scrolling away while reading; shared setup in
+  `tests/browser-helpers.cjs`) and
   `npm run test:android` (the page driving a fake Android app). Run all before saving.
 
 ## Map
@@ -34,7 +36,8 @@ The owner is not a programmer: explain changes in plain language, without jargon
   tap/swipe-up/hover opens it; swipe-down, tapping the text, mouse leaving or 5 s idle while
   reading closes it; the pin keeps it open), progress bar with time left (`progress.js`),
   light/dark (`theme.js`), text size by slider / pinch / Ctrl+wheel (`text-size.js`),
-  panels (history, settings), dialog/toast.
+  the on-screen (blue) and reading-now (yellow knob) marks plus the "back to the reading"
+  button (`where.js`; a tap on the knob returns the screen without seeking), panels (history, settings), dialog/toast.
 - `js/i18n/` — every interface text in Hebrew and English (`strings.js`), `t(key)` and
   `applyLanguage()` (`i18n.js`). Static page text is marked with `data-i18n*` in `index.html`.
   Never hard-code interface text in other files.
@@ -74,4 +77,6 @@ The owner is not a programmer: explain changes in plain language, without jargon
   an "update" dialog that downloads the new file. Tell the owner when an install is needed.
 - Not testable here (no emulator): `tests/android-bridge.cjs` fakes the app to test the page side.
 - The sentence marker uses the CSS Custom Highlight API (one continuous stroke, spaces
-  included), with per-word classes as fallback (`follow.js`).
+  included), with per-word classes as fallback (`follow.js`). `follow.js` also decides
+  whether the screen follows: scrolling the reading off screen stops it; resume(), a word tap,
+  prev/next, or the reading entering the view starts it again.

@@ -18,6 +18,9 @@ LAYOUT: a thin top bar, one readable column (max 760px), playback buttons tucked
   --hl-s: light-dark(#fff4b3, rgba(255, 214, 0, .2));
   --hl-w: light-dark(#ffd23f, #ffd23f);
   --hl-w-ink: #16181d;
+  --mark: light-dark(#e8ac00, #ffd23f);
+  --mark-edge: light-dark(#b98900, #8a6a00);
+  --view: color-mix(in srgb, var(--acc) 55%, transparent);
   --danger: light-dark(#b3261e, #ff7b72);
   --top-h: 48px;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -143,7 +146,8 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 @media (hover: hover) { .doc [data-t]:hover { background: color-mix(in srgb, var(--acc) 12%, transparent); } }
 
 /* ---- playback buttons, tucked under a handle at the bottom ---- */
-.controls { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; pointer-events: none; --p: 0; }
+.controls { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; pointer-events: none; --p: 0; --v0: 0; --v1: 0; --to: to right; }
+:root[dir=rtl] .controls { --to: to left; }
 .dock-handle {
   pointer-events: auto; display: block; width: 100%; height: calc(30px + var(--safe-b)); padding: 0; border: 0;
   position: relative; touch-action: none; transition: opacity .2s;
@@ -155,10 +159,13 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 }
 .dock-handle::before { top: 12px; }
 .dock-handle:hover::before { opacity: .9; background: var(--acc); }
-/* a thin line along the bottom edge: how far the reading has got */
+/* a thin line along the bottom edge: the part on screen (blue) and the place being read (yellow) */
 .dock-handle::after {
-  content: ''; position: absolute; inset-inline-start: 0; bottom: 0; height: 3px;
-  width: calc(var(--p) * 100%); background: var(--acc); opacity: .8;
+  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 4px;
+  background:
+    linear-gradient(var(--to), transparent calc(var(--p) * 100% - 5px), var(--mark) 0 calc(var(--p) * 100% + 5px), transparent 0),
+    linear-gradient(var(--to), transparent calc(var(--v0) * 100%), var(--view) 0 calc(var(--v1) * 100%), transparent 0),
+    color-mix(in srgb, var(--mute) 18%, transparent);
 }
 .controls.open .dock-handle { opacity: 0; pointer-events: none; }
 .dock-panel {
@@ -194,7 +201,26 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .speed { display: flex; align-items: center; gap: 6px; margin-inline-start: 14px; }
 .speed output { min-width: 3.6em; text-align: center; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
 .prog { max-width: 760px; margin: 8px auto 0; }
-#prog { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--acc); cursor: pointer; }
+#prog { display: block; width: 100%; height: 28px; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; background: none; }
+/* the bar: the part on screen in blue; the knob is the yellow "reading here" mark */
+#prog::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--prog-track); }
+#prog::-moz-range-track { height: 6px; border-radius: 3px; background: var(--prog-track); }
+#prog::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; margin-top: -9px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--hl-w); border: 2px solid var(--mark-edge); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+#prog::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--hl-w); border: 2px solid var(--mark-edge); }
+#prog:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
+.prog { --prog-track: linear-gradient(var(--to), var(--line) calc(var(--v0) * 100%), var(--view) 0 calc(var(--v1) * 100%), var(--line) 0); }
+/* back to where the reading is, when the person has scrolled away from it */
+.back-to-reading {
+  position: fixed; inset-inline-end: 16px; bottom: calc(44px + var(--safe-b)); z-index: 30;
+  display: flex; align-items: center; gap: 6px; padding: 10px 16px 10px 14px; border: 2px solid var(--mark-edge); border-radius: 999px;
+  background: var(--hl-w); color: var(--hl-w-ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+}
+.back-to-reading[hidden] { display: none; }
+.back-to-reading svg { width: 18px; height: 18px; fill: currentColor; }
+.back-to-reading.up svg { transform: rotate(180deg); }
+body.dock-open .back-to-reading { bottom: calc(178px + var(--safe-b)); }
 .prog-meta { display: flex; justify-content: space-between; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; margin-top: -2px; }
 @media (max-width: 420px) {
   .ctl { width: 46px; height: 46px; }

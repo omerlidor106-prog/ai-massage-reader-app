@@ -23,6 +23,7 @@ import { openHistory } from './ui/history-panel.js';
 import { openSettings } from './ui/settings-panel.js';
 import { toast } from './ui/dialog.js';
 import { initDock } from './ui/dock.js';
+import { initWhere } from './ui/where.js';
 import { applyTheme } from './ui/theme.js';
 import { initTextSize, applyFontSize } from './ui/text-size.js';
 import { t, applyLanguage } from './i18n/i18n.js';
@@ -45,6 +46,7 @@ let controls = null;
 let progress = null;
 let dock = null;
 let media = null;
+let where = null;
 const player = new (isNative ? NativePlayer : Player)({
   voiceFor(lang) {
     const v = pickVoice(state.voices, lang, settings.get(lang === 'he' ? 'voiceHe' : 'voiceEn'));
@@ -107,6 +109,7 @@ function showDoc(result, rec) {
   $('controls').hidden = false;
   document.body.classList.add('has-doc');
   if (dock.pinned()) dock.open();
+  requestAnimationFrame(() => where.refresh());
   media.setTitle((rec && rec.title) || result.title, t('appName'));
   call('setTitle', (rec && rec.title) || result.title || '');
   if (!tokens.length) { toast(t('toastNoText')); return; }
@@ -201,6 +204,7 @@ function testVoice(lang) {
 
 /** Jump to a word and give it the bright "start here" mark. */
 function startFrom(ti, autoplay) {
+  follower.follow();
   player.seek(ti, autoplay);
   follower.pick(ti);
 }
@@ -214,13 +218,17 @@ function init() {
   progress = initProgress({
     player,
     onSeek: (ti) => { startFrom(ti); follower.reveal(state.tokens[ti].el, true); },
+    onNow: () => follower.resume(),
   });
+  where = initWhere({ follower, progress, getTokens: () => state.tokens,
+    topOffset: () => $('top').getBoundingClientRect().bottom, bottomOffset: () => dock.height() });
   controls.onRate = () => { progress.refresh(); syncMedia(); };
+  controls.onStep = () => follower.follow();
   media = initMediaControls({
     play: () => player.play(),
     pause: () => player.pause(),
-    prev: () => player.step(-1),
-    next: () => player.step(1),
+    prev: () => { follower.follow(); player.step(-1); },
+    next: () => { follower.follow(); player.step(1); },
     seekTo: (sec) => { if (player.ready) startFrom(progress.tokenAtTime(sec)); },
   }, { keepAlive: !STOPS_WHEN_HIDDEN && !isNative });
   initAndroidShell({
