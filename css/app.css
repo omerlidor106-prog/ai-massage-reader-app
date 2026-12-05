@@ -43,7 +43,7 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
   position: sticky; top: 0; z-index: 20; height: var(--top-h);
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 max(4vw, 12px); padding-top: env(safe-area-inset-top, 0px);
-  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+  background: var(--bg); /* solid: no blur effect, lighter on the graphics card */
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 0; font-weight: 800; font-size: 17px; }
@@ -157,7 +157,7 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .controls.open .dock-handle { opacity: 0; pointer-events: none; }
 .dock-panel {
   pointer-events: auto; position: absolute; inset-inline: 0; bottom: 0;
-  background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(10px);
+  background: var(--bg);
   border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(0, 0, 0, .08);
   padding: 0 max(4vw, 12px) calc(10px + var(--safe-b));
   transform: translateY(105%); visibility: hidden; transition: transform .22s ease-out, visibility 0s linear .22s;
