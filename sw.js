@@ -1,7 +1,7 @@
 // Offline support: keeps a copy of the app on the device so it opens without internet.
 // When you change any file, raise VERSION so devices pick up the new copy.
 
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'message-reader-' + VERSION;
 
 const FILES = [

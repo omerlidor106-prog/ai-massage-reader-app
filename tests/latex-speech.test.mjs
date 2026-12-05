@@ -32,3 +32,7 @@ test('word labels above and below a letter are read as words, in the same voice'
   assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף נטו');
   assert.equal(say('e^{ix}', 'en'), 'e to the power of i x');
 });
+test('"in" and "out" labels are said as the English words, without switching voice', () => {
+  assert.equal(say('q_{in}', 'he'), 'קְיוּ אִין');
+  assert.equal(say('q_{\\text{in}}', 'en'), 'q in');
+});

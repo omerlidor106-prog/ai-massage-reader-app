@@ -102,7 +102,8 @@ export const LABELS = {
   ext: ['חיצוני', 'external'], int: ['פנימי', 'internal'], el: ['חשמלי', 'electric'],
   net: ['נטו', 'net'], max: ['מקסימום', 'max'], min: ['מינימום', 'min'],
   tot: ['כולל', 'total'], total: ['כולל', 'total'], avg: ['ממוצע', 'average'], av: ['ממוצע', 'average'],
-  in: ['נכנס', 'in'], out: ['יוצא', 'out'], kin: ['קינטי', 'kinetic'], pot: ['פוטנציאלי', 'potential'],
+  in: ['אִין', 'in'], out: ['אָאוּט', 'out'], // said as the English word, in the Hebrew voice
+  kin: ['קינטי', 'kinetic'], pot: ['פוטנציאלי', 'potential'],
   eq: ['שקול', 'equivalent'], eff: ['אפקטיבי', 'effective'], app: ['מופעל', 'applied'],
   grav: ['כבידה', 'gravity'], fr: ['חיכוך', 'friction'], fric: ['חיכוך', 'friction'],
   sp: ['קפיץ', 'spring'], spring: ['קפיץ', 'spring'], cm: ['מרכז מסה', 'center of mass'],
