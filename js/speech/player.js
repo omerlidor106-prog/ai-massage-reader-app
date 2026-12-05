@@ -141,7 +141,7 @@ export class Player {
       clearTimeout(this.watchdog);
       // A short breath before the other language's voice starts, so the switch isn't rushed.
       const next = parts[k + 1];
-      if (next && next.lang !== p.lang) setTimeout(() => this._part(parts, k + 1, si, gen), langGap(this.rate));
+      if (next && next.lang !== p.lang && !next.tight) setTimeout(() => this._part(parts, k + 1, si, gen), langGap(this.rate));
       else this._part(parts, k + 1, si, gen);
     };
     u.onboundary = (e) => {

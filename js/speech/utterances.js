@@ -20,13 +20,16 @@ export function cleanSpeech(s) {
  */
 export function buildParts(tokens, sent, fromTi, opts) {
   const parts = [];
-  const add = (lang, raw, ti) => {
+  // tight: the voice changes inside one formula (W^{ext}): no added gap there.
+  const add = (lang, raw, ti, inMath = false) => {
     const text = cleanSpeech(raw);
     if (!text) return;
     let p = parts[parts.length - 1];
     const glue = /^[.,;:!?)\]״"']/.test(text);
     if (!p || (p.lang !== lang && !(glue && !/[A-Za-z֐-׿0-9]/.test(text)))) {
+      const prev = p;
       p = { lang, text: '', map: [] };
+      if (inMath && prev && prev.map.length && prev.map[prev.map.length - 1].ti === ti) p.tight = true;
       parts.push(p);
     }
     if (p.text && !glue) p.text += ' ';
@@ -42,13 +45,14 @@ export function buildParts(tokens, sent, fromTi, opts) {
       add(t.lang || (last ? last.lang : blockLang), t.text, i);
     } else {
       const ml = opts.mathLang === 'auto' ? blockLang : opts.mathLang;
-      for (const seg of speakLatex(t.tex, ml)) add(seg.lang, seg.text, i);
+      for (const seg of speakLatex(t.tex, ml)) add(seg.lang, seg.text, i, true);
     }
   }
   // Where the language (and so the voice) changes mid-sentence, end the part with a comma.
   // It is never shown on screen; it only makes the voice leave a natural gap between words.
+  // Not inside a formula: "q in" should flow as one.
   for (let k = 0; k < parts.length - 1; k++) {
-    if (!/[.,;:!?]$/.test(parts[k].text)) parts[k].text += ',';
+    if (!parts[k + 1].tight && !/[.,;:!?]$/.test(parts[k].text)) parts[k].text += ',';
   }
   return parts;
 }

@@ -97,16 +97,9 @@ export const UNIT_PREFIX = {
 };
 
 // Short words written as labels under or above a letter, as in W^{ext}, F_{net}, v_{max}.
-// Read as a word in the formula's own language, so the voice does not switch mid-formula.
-export const LABELS = {
-  ext: ['חיצוני', 'external'], int: ['פנימי', 'internal'], el: ['חשמלי', 'electric'],
-  net: ['נטו', 'net'], max: ['מקסימום', 'max'], min: ['מינימום', 'min'],
-  tot: ['כולל', 'total'], total: ['כולל', 'total'], avg: ['ממוצע', 'average'], av: ['ממוצע', 'average'],
-  in: ['אִין', 'in'], out: ['אָאוּט', 'out'], // said as the English word, in the Hebrew voice
-  kin: ['קינטי', 'kinetic'], pot: ['פוטנציאלי', 'potential'],
-  eq: ['שקול', 'equivalent'], eff: ['אפקטיבי', 'effective'], app: ['מופעל', 'applied'],
-  grav: ['כבידה', 'gravity'], fr: ['חיכוך', 'friction'], fric: ['חיכוך', 'friction'],
-  sp: ['קפיץ', 'spring'], spring: ['קפיץ', 'spring'], cm: ['מרכז מסה', 'center of mass'],
-  rel: ['יחסי', 'relative'], th: ['תרמי', 'thermal'], mech: ['מכני', 'mechanical'],
-  nc: ['לא משמרי', 'non-conservative'], ind: ['מושרה', 'induced'],
-};
+// Written in English, so they are said in English, as written (not translated).
+// The list tells a label like {ext} apart from letters multiplied together, like {ab}.
+export const LABELS = new Set([
+  'ext', 'int', 'el', 'net', 'max', 'min', 'tot', 'total', 'avg', 'av', 'in', 'out', 'kin', 'pot',
+  'eq', 'eff', 'app', 'grav', 'fr', 'fric', 'sp', 'spring', 'cm', 'rel', 'th', 'mech', 'nc', 'ind',
+]);

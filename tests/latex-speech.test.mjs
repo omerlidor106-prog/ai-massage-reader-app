@@ -1,7 +1,7 @@
 // Checks how formulas are read aloud in Hebrew and English.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { speakLatexText as say } from '../js/math/latex-speech.js';
+import { speakLatexText as say, speakLatex } from '../js/math/latex-speech.js';
 
 test('fraction and units, Hebrew', () => {
   assert.equal(say('k = \\frac{1}{4\\pi\\varepsilon_0} = 9 \\times 10^9\\text{ N}\\cdot\\text{m}^2/\\text{C}^2', 'he'),
@@ -26,13 +26,13 @@ test('limit', () => {
 test('broken input never throws', () => {
   for (const s of ['\\frac{', '}}}', '\\left(', '^_^', '\\begin{cases} x & y \\\\ z']) assert.equal(typeof say(s, 'he'), 'string');
 });
-test('word labels above and below a letter are read as words, in the same voice', () => {
-  assert.equal(say('W^{ext}_{BA}', 'he'), 'דַאבֶּל יוּ חיצוני בִּי אֵיי');
-  assert.equal(say('W^{\\text{ext}}_{BA}', 'en'), 'W external B ay');
-  assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף נטו');
+test('labels written in English are said as written, in English', () => {
+  assert.equal(say('W^{ext}_{BA}', 'he'), 'דַאבֶּל יוּ ext בִּי אֵיי');
+  assert.equal(say('W^{\\text{ext}}_{BA}', 'en'), 'W ext B ay');
+  assert.equal(say('F_{\\text{net}}', 'he'), 'אֶף net');
+  assert.equal(say('q_{in}', 'he'), 'קְיוּ in');
   assert.equal(say('e^{ix}', 'en'), 'e to the power of i x');
 });
-test('"in" and "out" labels are said as the English words, without switching voice', () => {
-  assert.equal(say('q_{in}', 'he'), 'קְיוּ אִין');
-  assert.equal(say('q_{\\text{in}}', 'en'), 'q in');
+test('labels switch to the English voice and back', () => {
+  assert.deepEqual(speakLatex('W^{ext}_{BA}', 'he').map((s) => s.lang), ['he', 'en', 'he']);
 });

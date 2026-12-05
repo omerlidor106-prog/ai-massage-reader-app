@@ -229,16 +229,14 @@ function labelLetters(node) {
 }
 
 /**
- * Says a label in the formula's own voice: a known word (ext → "חיצוני"), or, for a short
- * unknown written label, its letters. Returns false when the node should be read as usual.
+ * Says a label written in English letters (W^{ext}, F_{\\text{net}}) as written, in English.
+ * Returns false when the node should be read as usual (e.g. x^{ab}: a power).
  */
 function speakLabel(node, out) {
   const l = labelLetters(node);
-  if (!l) return false;
-  const known = LABELS[l.v] || LABELS[l.v.toLowerCase()];
-  if (known) { out.w(known[out.li]); return true; }
-  if (l.text && l.v.length <= 3) { for (const c of l.v) letter(c, out); return true; }
-  return false;
+  if (!l || !(l.text || LABELS.has(l.v.toLowerCase()))) return false;
+  out.w(l.v, 'en');
+  return true;
 }
 
 function speakNode(n, out) {
